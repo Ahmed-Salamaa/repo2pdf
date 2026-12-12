@@ -1,0 +1,253 @@
+name: "Repo2PDF — Auto-Build Repository PDF"
+author: "Ahmed Salama"
+description: "Automatically compile source code, Markdown, SVG, and Arabic notes from any repository into a print-ready LaTeX PDF with custom layout support."
+branding:
+  icon: "book-open"
+  color: "red"
+
+inputs:
+  directory:
+    description: "Source directory inside your repository to scan."
+    required: false
+    default: "."
+  profile:
+    description: "Optional path to a custom repo2pdf.profile.json (or legacy cp2pdf.profile.json) layout exported from Studio or CLI."
+    required: false
+    default: "repo2pdf.profile.json"
+  preset:
+    description: "Built-in preset used when profile file is absent (default, tech_docs, codebase_handbook, academic_notes, icpc_world_finals, classic_kactl, study_handbook, print_ink_saver)."
+    required: false
+    default: "default"
+  output_dir:
+    description: "Output directory for generated PDF/TeX files."
+    required: false
+    default: "dist"
+  basename:
+    description: "Base filename (without extension) for the generated document."
+    required: false
+    default: "Repo2PDF_Output"
+  format:
+    description: "Output format: pdf, tex, or both."
+    required: false
+    default: "pdf"
+  split:
+    description: "Optional split mode override: no, docs_and_code, or per_top_folder."
+    required: false
+    default: ""
+  engine:
+    description: "Optional LaTeX engine override: pdflatex, xelatex, lualatex, or tectonic."
+    required: false
+    default: ""
+  arabic:
+    description: "Optional Arabic RTL shaping override: auto, on, or off."
+    required: false
+    default: ""
+  columns:
+    description: "Optional column count override (1-4)."
+    required: false
+    default: ""
+  font_size:
+    description: "Optional base font size override (e.g. 7pt, 8pt, 10pt)."
+    required: false
+    default: ""
+  orientation:
+    description: "Optional page orientation override: portrait or landscape."
+    required: false
+    default: ""
+  title:
+    description: "Optional cover title override."
+    required: false
+    default: ""
+  team:
+    description: "Optional team name override."
+    required: false
+    default: ""
+  ignore_profile_selection:
+    description: "Include all matching repository files even if the profile lists selected_rel_paths."
+    required: false
+    default: "true"
+  version:
+    description: "Repo2PDF container tag or release version to run (default: latest)."
+    required: false
+    default: "latest"
+  runtime:
+    description: "Execution runtime: auto (GHCR Docker then offline binary fallback), docker, or binary."
+    required: false
+    default: "auto"
+  upload_artifact:
+    description: "Upload output directory as a workflow artifact."
+    required: false
+    default: "true"
+  artifact_name:
+    description: "Workflow artifact name when upload_artifact is true."
+    required: false
+    default: "repo2pdf-output"
+  commit:
+    description: "Commit generated output files back into the repository with [skip ci]."
+    required: false
+    default: "false"
+  commit_message:
+    description: "Commit message used when commit is true."
+    required: false
+    default: "docs(repo2pdf): update generated PDF [skip ci]"
+  release_tag:
+    description: "Optional GitHub Release tag to create/update with generated PDF/TeX assets (e.g. latest-pdf)."
+    required: false
+    default: ""
+  release_title:
+    description: "GitHub Release title when release_tag is set."
+    required: false
+    default: "Latest Repository PDF"
+
+outputs:
+  output_dir:
+    description: "Directory where output PDF/TeX files were written."
+    value: ${{ steps.build.outputs.output_dir }}
+  pdf_path:
+    description: "Path to the primary generated PDF file, if produced."
+    value: ${{ steps.build.outputs.pdf_path }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Build notebook PDF
+      id: build
+      shell: bash
+      env:
+        INPUT_DIRECTORY: ${{ inputs.directory }}
+        INPUT_PROFILE: ${{ inputs.profile }}
+        INPUT_PRESET: ${{ inputs.preset }}
+        INPUT_OUTPUT_DIR: ${{ inputs.output_dir }}
+        INPUT_BASENAME: ${{ inputs.basename }}
+        INPUT_FORMAT: ${{ inputs.format }}
+        INPUT_SPLIT: ${{ inputs.split }}
+        INPUT_ENGINE: ${{ inputs.engine }}
+        INPUT_ARABIC: ${{ inputs.arabic }}
+        INPUT_COLUMNS: ${{ inputs.columns }}
+        INPUT_FONT_SIZE: ${{ inputs.font_size }}
+        INPUT_ORIENTATION: ${{ inputs.orientation }}
+        INPUT_TITLE: ${{ inputs.title }}
+        INPUT_TEAM: ${{ inputs.team }}
+        INPUT_IGNORE_SEL: ${{ inputs.ignore_profile_selection }}
+        INPUT_VERSION: ${{ inputs.version }}
+        INPUT_RUNTIME: ${{ inputs.runtime }}
+      run: |
+        set -euo pipefail
+        mkdir -p "$INPUT_OUTPUT_DIR"
+
+        ARGS=("build" "$INPUT_DIRECTORY" "-o" "$INPUT_OUTPUT_DIR" "--basename" "$INPUT_BASENAME" "--format" "$INPUT_FORMAT")
+
+        PROFILE_PATH="$INPUT_PROFILE"
+        if [ "$PROFILE_PATH" = "repo2pdf.profile.json" ] && [ ! -f "$PROFILE_PATH" ] && [ -f "cp2pdf.profile.json" ]; then
+          PROFILE_PATH="cp2pdf.profile.json"
+        fi
+
+        if [ -n "$PROFILE_PATH" ] && [ -f "$PROFILE_PATH" ]; then
+          ARGS+=("--profile" "$PROFILE_PATH")
+          if [ "$INPUT_IGNORE_SEL" = "true" ]; then
+            ARGS+=("--all-files")
+          fi
+        elif [ -n "$INPUT_PRESET" ]; then
+          ARGS+=("--preset" "$INPUT_PRESET")
+        fi
+
+        [ -n "$INPUT_SPLIT" ] && ARGS+=("--split" "$INPUT_SPLIT")
+        [ -n "$INPUT_ENGINE" ] && ARGS+=("--engine" "$INPUT_ENGINE")
+        [ -n "$INPUT_ARABIC" ] && ARGS+=("--arabic" "$INPUT_ARABIC")
+        [ -n "$INPUT_COLUMNS" ] && ARGS+=("--columns" "$INPUT_COLUMNS")
+        [ -n "$INPUT_FONT_SIZE" ] && ARGS+=("--font-size" "$INPUT_FONT_SIZE")
+        [ -n "$INPUT_ORIENTATION" ] && ARGS+=("--orientation" "$INPUT_ORIENTATION")
+        [ -n "$INPUT_TITLE" ] && ARGS+=("--title" "$INPUT_TITLE")
+        [ -n "$INPUT_TEAM" ] && ARGS+=("--team" "$INPUT_TEAM")
+
+        IMAGE="ghcr.io/ahmed-salamaa/repo2pdf:${INPUT_VERSION}"
+        USE_DOCKER="false"
+        if [ "$INPUT_RUNTIME" = "docker" ]; then
+          USE_DOCKER="true"
+        elif [ "$INPUT_RUNTIME" = "auto" ]; then
+          if command -v docker >/dev/null 2>&1 && docker pull -q "$IMAGE" >/dev/null 2>&1; then
+            USE_DOCKER="true"
+          fi
+        fi
+
+        if [ "$USE_DOCKER" = "true" ]; then
+          if [ "$INPUT_RUNTIME" = "docker" ]; then
+            docker pull -q "$IMAGE"
+          fi
+          docker run --rm \
+            -u "$(id -u):$(id -g)" \
+            -e HOME=/tmp \
+            -v "${GITHUB_WORKSPACE}:/work" \
+            -w /work \
+            "$IMAGE" \
+            repo2pdf "${ARGS[@]}"
+        else
+          BIN_PATH="${RUNNER_TEMP}/repo2pdf-linux-x86_64-offline"
+          if [ "$INPUT_VERSION" = "latest" ]; then
+            DL_URL="https://github.com/Ahmed-Salamaa/repo2pdf/releases/latest/download/repo2pdf-linux-x86_64-offline"
+          else
+            DL_URL="https://github.com/Ahmed-Salamaa/repo2pdf/releases/download/${INPUT_VERSION}/repo2pdf-linux-x86_64-offline"
+          fi
+          curl -fsSL "$DL_URL" -o "$BIN_PATH"
+          chmod +x "$BIN_PATH"
+          REPO2PDF_TECTONIC_OFFLINE=1 "$BIN_PATH" "${ARGS[@]}"
+        fi
+
+        FIRST_PDF=""
+        while IFS= read -r -d '' f; do
+          FIRST_PDF="$f"
+          break
+        done < <(find "$INPUT_OUTPUT_DIR" -maxdepth 2 -type f -name '*.pdf' -print0 | sort -z)
+
+        echo "output_dir=${INPUT_OUTPUT_DIR}" >> "$GITHUB_OUTPUT"
+        echo "pdf_path=${FIRST_PDF}" >> "$GITHUB_OUTPUT"
+
+    - name: Upload workflow artifact
+      if: ${{ inputs.upload_artifact == 'true' }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.artifact_name }}
+        path: ${{ inputs.output_dir }}
+        if-no-files-found: warn
+
+    - name: Commit generated files
+      if: ${{ inputs.commit == 'true' }}
+      shell: bash
+      env:
+        INPUT_OUTPUT_DIR: ${{ inputs.output_dir }}
+        INPUT_COMMIT_MESSAGE: ${{ inputs.commit_message }}
+      run: |
+        set -euo pipefail
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add -f "$INPUT_OUTPUT_DIR"
+        if ! git diff --cached --quiet; then
+          git commit -m "$INPUT_COMMIT_MESSAGE"
+          git push
+        else
+          echo "No PDF changes to commit."
+        fi
+
+    - name: Publish to GitHub Release
+      if: ${{ inputs.release_tag != '' }}
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        INPUT_OUTPUT_DIR: ${{ inputs.output_dir }}
+        INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
+        INPUT_RELEASE_TITLE: ${{ inputs.release_title }}
+      run: |
+        set -euo pipefail
+        FILES=()
+        while IFS= read -r -d '' f; do
+          FILES+=("$f")
+        done < <(find "$INPUT_OUTPUT_DIR" -maxdepth 2 -type f \( -name '*.pdf' -o -name '*.tex' \) -print0 | sort -z)
+        if [ "${#FILES[@]}" -eq 0 ]; then
+          echo "No PDF or TeX assets found to publish."
+          exit 0
+        fi
+        if gh release view "$INPUT_RELEASE_TAG" >/dev/null 2>&1; then
+          gh release upload "$INPUT_RELEASE_TAG" "${FILES[@]}" --clobber
+        else
+          gh release create "$INPUT_RELEASE_TAG" "${FILES[@]}" --title "$INPUT_RELEASE_TITLE" --notes "Automated Repo2PDF document build."
+        fi

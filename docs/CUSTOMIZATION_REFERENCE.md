@@ -1,6 +1,6 @@
 # Customization & Profile Reference
 
-Every CP2PDF configuration is stored as a portable JSON document matching `BuildProfile` in [cp2pdf/core/profile.py](../cp2pdf/core/profile.py).
+Every Repo2PDF configuration is stored as a portable JSON document matching `BuildProfile` in [repo2pdf/core/profile.py](../repo2pdf/core/profile.py).
 
 ---
 
@@ -9,6 +9,9 @@ Every CP2PDF configuration is stored as a portable JSON document matching `Build
 | Preset Key | Summary |
 |---|---|
 | `default` | 2-column portrait A4, 10pt Computer Modern, cover page + TOC, GitHub Light code blocks |
+| `tech_docs` | 1-column portrait engineering documentation handbook, clean Helvetica sans-serif typography, File Summary table, code filenames without hashes |
+| `codebase_handbook` | 2-column portrait codebase reference handbook, 9pt monospace-ready layout, line numbers every line, verification hashes |
+| `academic_notes` | 1-column portrait course & research notes, Palatino 11pt serif, spacious 2.2cm margins, Small Caps headings |
 | `icpc_world_finals` | 3-column landscape A4, 7pt base / `scriptsize` code, compact asymmetric margins (`1.0cm` left), `0.4pt` column rule, compact top banner + 2-col TOC, KACTL hashes + line counts, `Page X of Y` header, `#pragma once` stripped |
 | `classic_kactl` | 3-column landscape sans-serif (`Computer Modern Sans`), 8pt, shaded section banners, File Inventory Summary table, line numbers every 5 lines |
 | `study_handbook` | 1-column portrait A4, 11pt Palatino, generous `2.0cm` margins, Small Caps headings, Solarized Light code blocks |
@@ -25,7 +28,7 @@ Every CP2PDF configuration is stored as a portable JSON document matching `Build
 - `latex_engine`: `pdflatex` | `xelatex` | `lualatex` | `tectonic` (automatically upgrades to a Unicode engine when Arabic text is detected)
 - `compile_passes`: `1–5` (early convergence stops automatically when `.aux`/`.toc`/`.out` stabilize)
 - `sort_order`: `dirs_first_alpha` | `alpha` | `extension` | `custom`
-- `supported_extensions`: default `.cpp, .cc, .cxx, .c, .h, .hpp, .py, .java, .rs, .go, .js, .ts, .sh, .txt, .md, .tex, .pdf`
+- `supported_extensions`: default `.cpp, .cc, .cxx, .c, .h, .hpp, .py, .java, .rs, .go, .js, .jsx, .ts, .tsx, .kt, .cs, .rb, .php, .swift, .sql, .lua, .sh, .txt, .md, .tex, .pdf`
 - `exclude_names`: folders/files skipped during scan
 
 ### 2. `cover`

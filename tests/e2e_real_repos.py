@@ -20,9 +20,9 @@ from wsgiref.util import setup_testing_defaults
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from cp2pdf.core.pipeline import BuildResult, run_build_pipeline
-from cp2pdf.core.profile import BUILTIN_PRESETS, BuildProfile, get_preset_profile
-from cp2pdf.web.app import create_app
+from repo2pdf.core.pipeline import BuildResult, run_build_pipeline
+from repo2pdf.core.profile import BUILTIN_PRESETS, BuildProfile, get_preset_profile
+from repo2pdf.web.app import create_app
 
 
 @dataclass
@@ -128,7 +128,7 @@ def _call_wsgi(app, method: str, path: str, query: str = "", body: bytes = b"", 
     environ["QUERY_STRING"] = query
     environ["CONTENT_LENGTH"] = str(len(body))
     environ["wsgi.input"] = io.BytesIO(body)
-    environ["HTTP_X_CP2PDF_SESSION"] = sid
+    environ["HTTP_X_REPO2PDF_SESSION"] = sid
     if content_type:
         environ["CONTENT_TYPE"] = content_type
     captured = {}
@@ -209,8 +209,8 @@ def _run_web_e2e_case(repo_name: str, repo_dir: str) -> CaseOutcome:
             if not st_z.startswith("200"):
                 raise AssertionError(f"Bundle download failed ({st_z})")
             with zipfile.ZipFile(io.BytesIO(zbytes), "r") as zf:
-                if "cp2pdf.profile.json" not in zf.namelist():
-                    raise AssertionError("bundle.zip missing cp2pdf.profile.json")
+                if "repo2pdf.profile.json" not in zf.namelist():
+                    raise AssertionError("bundle.zip missing repo2pdf.profile.json")
 
             app.manager.run_maintenance()
             app.manager.close()
@@ -238,7 +238,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         salamaa_dir = args.salamaa_dir
         faraj_dir = args.faraj_dir
         if (run_salamaa and not salamaa_dir) or (run_faraj and not faraj_dir):
-            tmp_clone_root = tempfile.mkdtemp(prefix="cp2pdf_e2e_repos_")
+            tmp_clone_root = tempfile.mkdtemp(prefix="repo2pdf_e2e_repos_")
             if run_salamaa and not salamaa_dir:
                 salamaa_dir = _clone_if_needed(
                     "https://github.com/Ahmed-Salamaa/CP-Template.git",
@@ -355,7 +355,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 _record(outcomes, _run_pipeline_case("Ahmad-Faraj/CP-Template", "engine:xelatex", faraj_dir, _cfg_faraj_xe))
 
         lines = [
-            f"### CP2PDF Real-Repo E2E Results ({args.target})",
+            f"### Repo2PDF Real-Repo E2E Results ({args.target})",
             "",
             "| Repository | Case | Status | Files | Pages | Time (s) | Notes |",
             "|---|---|---|---:|---:|---:|---|",

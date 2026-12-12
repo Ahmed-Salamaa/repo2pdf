@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Usage & Customization Docs
+    url: https://github.com/Ahmed-Salamaa/repo2pdf/blob/main/docs/USER_GUIDE.md
+    about: Read guides for Web Studio, CLI, Unix Pipes, Desktop GUI, Self-Hosting, and GitHub Actions auto-builds.
+  - name: Security Vulnerabilities
+    url: https://github.com/Ahmed-Salamaa/repo2pdf/blob/main/SECURITY.md
+    about: Please follow the private reporting instructions in SECURITY.md rather than opening a public issue.

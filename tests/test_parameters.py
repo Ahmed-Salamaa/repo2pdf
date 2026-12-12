@@ -4,7 +4,7 @@ import sys
 import tempfile
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-from cp2pdf.core.tex_builder import generate_master_tex
+from repo2pdf.core.tex_builder import generate_master_tex
 
 class TestParameters(unittest.TestCase):
     def setUp(self):

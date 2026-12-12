@@ -19,10 +19,10 @@ cleanup() {
 }
 trap cleanup EXIT
 
-TARBALL="$WORK_DIR/cp2pdf-${PKGVER}.tar.gz"
+TARBALL="$WORK_DIR/repo2pdf-${PKGVER}.tar.gz"
 tar -czf "$TARBALL" \
   -C "$REPO_ROOT" \
-  --transform="s,^\.,cp2pdf-${PKGVER}," \
+  --transform="s,^\.,repo2pdf-${PKGVER}," \
   --exclude=".git" \
   --exclude="dist" \
   --exclude="build" \
@@ -35,7 +35,7 @@ tar -czf "$TARBALL" \
   --exclude=".env" \
   .
 
-cp "$ARCH_DIR/PKGBUILD" "$ARCH_DIR/cp2pdf.desktop" "$ARCH_DIR/cp2pdf.svg" "$WORK_DIR/"
+cp "$ARCH_DIR/PKGBUILD" "$ARCH_DIR/repo2pdf.desktop" "$ARCH_DIR/repo2pdf.svg" "$WORK_DIR/"
 
 MAKEPKG_OPTS=(${MAKEPKG_FLAGS:--f})
 (
@@ -44,7 +44,7 @@ MAKEPKG_OPTS=(${MAKEPKG_FLAGS:--f})
 )
 
 FOUND_PKG=0
-for pkg in "$WORK_DIR"/cp2pdf-*.pkg.tar.*; do
+for pkg in "$WORK_DIR"/repo2pdf-*.pkg.tar.*; do
   [[ -e "$pkg" ]] || continue
   case "$pkg" in
     *.sig) continue ;;

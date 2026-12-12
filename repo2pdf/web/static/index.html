@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Repo2PDF — Repository-to-PDF Publishing Studio</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C43B25' stroke-width='2'%3E%3Cpath d='M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z'/%3E%3Cpath d='M4 5.5v16'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <style id="repo2pdf-user-style"></style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="brand-btn" id="btn-go-landing" type="button" title="Return to overview">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/>
+          <path d="M4 5.5v16"/>
+          <path d="M9 8h7M9 12h7M9 16h4"/>
+        </svg>
+        <span class="brand-name">Repo2PDF</span>
+        <span class="brand-ver" id="brand-ver">v3.0</span>
+      </button>
+      <div class="toolchain-bar" id="toolchain-bar" aria-label="Server toolchain status"></div>
+    </div>
+
+    <div class="topbar-studio-controls hidden" id="studio-topbar-controls">
+      <div class="control-cluster">
+        <label class="sr-only" for="workspace-select">Workspace</label>
+        <select id="workspace-select" class="workspace-select" title="Switch between your workspaces"></select>
+        <button type="button" class="btn btn-icon-danger" id="btn-delete-workspace" title="Delete current workspace" aria-label="Delete current workspace">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+            <path d="M10 11v6M14 11v6"/>
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+          </svg>
+        </button>
+      </div>
+      <span class="toolbar-sep" aria-hidden="true"></span>
+      <div class="control-cluster">
+        <label class="sr-only" for="preset-select">Preset</label>
+        <select id="preset-select" title="Choose a built-in layout preset"></select>
+        <button type="button" class="btn btn-secondary" id="btn-apply-preset">Apply</button>
+      </div>
+      <div class="control-cluster">
+        <button type="button" class="btn btn-secondary" id="btn-profile-menu" aria-haspopup="menu" aria-expanded="false">
+          <span>Profile &amp; CI</span>
+          <svg class="icon-caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 6 8 10 12 6"/>
+          </svg>
+        </button>
+      </div>
+      <span class="toolbar-sep" aria-hidden="true"></span>
+      <div class="control-cluster">
+        <div class="budget-pill" id="budget-pill">Pages: -- / 25</div>
+        <button type="button" class="btn btn-primary" id="btn-compile-pdf">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polygon points="6 4 20 12 6 20 6 4"/>
+          </svg>
+          <span>Compile PDF</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <a class="btn btn-ghost github-nav-link" href="https://github.com/Ahmed-Salamaa/repo2pdf" target="_blank" rel="noopener noreferrer" title="View Repo2PDF on GitHub">
+        <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.38 7.86 10.9.58.11.79-.25.79-.55v-2.14c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
+        </svg>
+        <span>GitHub</span>
+      </a>
+      <button type="button" class="btn btn-ghost" id="btn-switch-studio">Studio</button>
+      <button type="button" class="btn btn-ghost" id="btn-ui-theme" title="Customize UI theme & custom styles">Appearance</button>
+      <button type="button" class="btn btn-ghost" id="btn-toggle-theme" aria-label="Toggle light or dark theme">Dark Mode</button>
+    </div>
+  </header>
+
+  <div id="upload-banner" class="upload-banner hidden" role="status" aria-live="polite">
+    <div class="upload-banner-inner">
+      <div class="upload-banner-row">
+        <span class="upload-spinner" aria-hidden="true"></span>
+        <div class="upload-banner-text">
+          <strong id="upload-banner-title">Uploading...</strong>
+          <span id="upload-banner-detail">Please keep this tab open until upload finishes.</span>
+        </div>
+        <span class="upload-banner-pct" id="upload-banner-pct">0%</span>
+      </div>
+      <div class="upload-progress-track">
+        <div class="upload-progress-fill" id="upload-progress-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <main id="landing-view" class="landing">
+    <section class="hero-grid">
+      <div class="hero-copy">
+        <h1>Turn any repository into a typeset PDF handbook.</h1>
+        <p class="hero-lead">
+          Compile source code, Markdown docs, inline SVGs, Arabic notes, and existing PDFs from any GitHub repo or
+          local folder into a clean LaTeX book — in the Web Studio, desktop app, terminal, Unix pipes, or GitHub Actions.
+        </p>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary btn-lg" id="btn-start-docs-demo">Try Docs &amp; Code Demo</button>
+          <button type="button" class="btn btn-secondary btn-lg" id="btn-start-demo">Try CP Notebook Demo</button>
+          <button type="button" class="btn btn-secondary btn-lg" id="btn-landing-folder">Upload Folder</button>
+          <button type="button" class="btn btn-secondary btn-lg" id="btn-landing-zip">Upload .zip</button>
+          <button type="button" class="btn btn-ghost btn-lg" id="btn-start-blank">Start Blank</button>
+        </div>
+        <form class="github-import-bar" id="form-landing-github">
+          <label class="sr-only" for="landing-github-url">GitHub repository URL</label>
+          <input type="text" id="landing-github-url" placeholder="https://github.com/owner/repo or owner/repo" />
+          <button type="submit" class="btn btn-secondary" id="btn-landing-github">Import GitHub Repo</button>
+        </form>
+        <dl class="capability-list">
+          <div>
+            <dt>Any Repository, 8 Presets</dt>
+            <dd>Documentation books, codebase audits, academic notes, and 25-page ICPC/KACTL notebooks — all customizable across 9 categories.</dd>
+          </div>
+          <div>
+            <dt>7 UI Themes &amp; Custom Styles</dt>
+            <dd>Switch UI color palettes, load custom CSS/JSON themes, save your own PDF layout styles, and carry portable profiles everywhere.</dd>
+          </div>
+          <div>
+            <dt>Pipes, CLI, Desktop &amp; Docker</dt>
+            <dd>Run self-hosted via Docker, pipe Markdown or file lists from the shell, or ship zero-download offline executables.</dd>
+          </div>
+          <div>
+            <dt>GitHub Actions Auto-Build</dt>
+            <dd>Commit <code>repo2pdf.profile.json</code> and rebuild fresh PDFs automatically on every push to your repository.</dd>
+          </div>
+        </dl>
+      </div>
+
+      <aside class="specimen-frame" aria-label="Sample generated repository handbook sheet">
+        <div class="specimen-head">
+          <span>Repository Reference</span>
+          <span>A4 Portrait / Landscape · Code + Docs</span>
+          <span>Page 1 of 24</span>
+        </div>
+        <div class="specimen-cols">
+          <div class="spec-col">
+            <div class="spec-sec">1. Architecture</div>
+            <div class="spec-box">
+              <div class="spec-box-title"><span>server.py</span><span>28L · a9f2c1</span></div>
+              <pre>def build_handbook(cfg):
+  files = scan_repo(cfg)
+  tex = render_latex(files)
+  return compile_pdf(tex)</pre>
+            </div>
+            <div class="spec-sec">2. Client API</div>
+            <div class="spec-box">
+              <div class="spec-box-title"><span>client.ts</span><span>19L · 4e18b0</span></div>
+              <pre>export async function build(
+  projectId: string
+): Promise&lt;BuildJob&gt; { ... }</pre>
+            </div>
+          </div>
+          <div class="spec-col">
+            <div class="spec-sec">3. Algorithms</div>
+            <div class="spec-box">
+              <div class="spec-box-title"><span>modpow.cpp</span><span>18L · c307d2</span></div>
+              <pre>ll modpow(ll a, ll b, ll m) {
+  ll r = 1 % m;
+  for (; b; b &gt;&gt;= 1) ...
+}</pre>
+            </div>
+            <div class="spec-sec">4. Flow Diagram</div>
+            <div class="spec-text">
+              <p>Markdown docs, inline SVGs, and Arabic RTL paragraphs typeset cleanly beside highlighted source.</p>
+              <svg viewBox="0 0 180 42" class="spec-svg" aria-hidden="true">
+                <rect x="2" y="8" width="46" height="24" rx="2" fill="none" stroke="currentColor"/>
+                <text x="25" y="24" text-anchor="middle" font-size="8">Repo</text>
+                <line x1="48" y1="20" x2="66" y2="20" stroke="currentColor"/>
+                <rect x="66" y="8" width="48" height="24" rx="2" fill="none" stroke="currentColor"/>
+                <text x="90" y="24" text-anchor="middle" font-size="8">LaTeX</text>
+                <line x1="114" y1="20" x2="132" y2="20" stroke="currentColor"/>
+                <rect x="132" y="8" width="44" height="24" rx="2" fill="none" stroke="#C43B25"/>
+                <text x="154" y="24" text-anchor="middle" font-size="8">PDF</text>
+              </svg>
+            </div>
+          </div>
+          <div class="spec-col">
+            <div class="spec-sec">5. Workflow Modes</div>
+            <table class="spec-table">
+              <thead><tr><th>Mode</th><th>Entry</th></tr></thead>
+              <tbody>
+                <tr><td>Web Studio</td><td>Docker / WSGI</td></tr>
+                <tr><td>Unix Pipe</td><td>build - --stdout</td></tr>
+                <tr><td>GitHub CI</td><td>repo2pdf@v3</td></tr>
+                <tr><td>Offline Bin</td><td>Zero downloads</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="presets-section">
+      <div class="section-header">
+        <h2>Start from a Layout Preset</h2>
+        <p>Built for engineering docs, code audits, study handbooks, and contest notebooks — fine-tune every detail in the Studio.</p>
+      </div>
+      <div class="preset-grid" id="landing-preset-grid"></div>
+    </section>
+
+    <footer class="landing-footer">
+      <span>Open-source (MIT) · <a href="https://github.com/Ahmed-Salamaa/repo2pdf" target="_blank" rel="noopener noreferrer">github.com/Ahmed-Salamaa/repo2pdf</a></span>
+      <span>Themes, custom styles &amp; settings stay in your browser; uploaded workspace files clean up automatically.</span>
+    </footer>
+  </main>
+
+  <main id="studio-view" class="studio hidden">
+    <aside class="pane pane-left">
+      <div class="pane-header">
+        <div class="pane-title-group">
+          <h2>Repository</h2>
+          <span class="repo-count-pill" id="repo-count-pill" title="Selected files / total files">0/0</span>
+        </div>
+        <div class="pane-actions">
+          <button type="button" class="btn btn-xs btn-secondary" id="btn-repo-add-menu" aria-haspopup="menu" aria-expanded="false">
+            <span>+ Add</span>
+            <svg class="icon-caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <polyline points="4 6 8 10 12 6"/>
+            </svg>
+          </button>
+          <button type="button" class="btn btn-xs btn-icon" id="btn-repo-options-menu" title="Repository options" aria-label="Repository options" aria-haspopup="menu" aria-expanded="false">
+            <svg class="icon-sm" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <circle cx="3" cy="8" r="1.4"/><circle cx="8" cy="8" r="1.4"/><circle cx="13" cy="8" r="1.4"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="tree-toolbar">
+        <input type="search" id="tree-search" placeholder="Filter files &amp; folders..." />
+        <div class="tree-focus-bar">
+          <span class="tree-meta" id="tree-selection-meta">0 selected</span>
+          <div class="tree-btn-row">
+            <button type="button" class="btn btn-xs btn-icon" id="btn-move-up" title="Move focused item up" aria-label="Move item up">
+              <svg class="icon-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <polyline points="4 10 8 6 12 10"/>
+              </svg>
+            </button>
+            <button type="button" class="btn btn-xs btn-icon" id="btn-move-down" title="Move focused item down" aria-label="Move item down">
+              <svg class="icon-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <polyline points="4 6 8 10 12 6"/>
+              </svg>
+            </button>
+            <button type="button" class="btn btn-xs" id="btn-tree-rename" title="Rename or move selected item" disabled>Rename</button>
+            <button type="button" class="btn btn-xs" id="btn-tree-duplicate" title="Duplicate selected file" disabled>Dup</button>
+            <button type="button" class="btn btn-xs btn-danger-subtle" id="btn-tree-delete" title="Delete selected file or folder" disabled>Del</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="dropzone-hint" id="dropzone">Drop folder or .zip for new workspace, or drop files to add</div>
+      <div class="file-tree" id="file-tree" role="tree" aria-label="Repository files"></div>
+    </aside>
+
+    <section class="pane pane-center">
+      <nav class="stage-tabs" role="tablist">
+        <button type="button" class="stage-tab active" data-stage="customizer">Customizer</button>
+        <button type="button" class="stage-tab" data-stage="editor">Source &amp; Overrides</button>
+        <button type="button" class="stage-tab" data-stage="tex">Live .tex</button>
+      </nav>
+
+      <div class="stage-panel active" id="stage-customizer">
+        <div class="blueprint-strip">
+          <div class="blueprint-meta">
+            <strong id="blueprint-summary">A4 Portrait · 2 Columns · 10pt</strong>
+            <span id="blueprint-sub">Cover + TOC · GitHub Light</span>
+          </div>
+          <svg id="layout-blueprint" viewBox="0 0 220 120" class="blueprint-svg" aria-label="Live page layout blueprint"></svg>
+        </div>
+        <div class="cat-tabs" id="cat-tabs" role="tablist"></div>
+        <div class="schema-form" id="schema-form"></div>
+      </div>
+
+      <div class="stage-panel" id="stage-editor">
+        <div class="override-bar" id="override-bar">
+          <div class="override-header">
+            <strong id="editor-file-label">Select a file from the Repository rail</strong>
+            <div class="override-actions">
+              <button type="button" class="btn btn-xs btn-secondary" id="btn-delete-file" disabled>Delete</button>
+              <button type="button" class="btn btn-xs btn-primary" id="btn-save-file" disabled>Save File</button>
+            </div>
+          </div>
+          <div class="override-grid">
+            <label>Custom Title <input type="text" id="ov-title" placeholder="auto from filename" /></label>
+            <label>Complexity <input type="text" id="ov-complexity" placeholder="e.g. O(N log N)" /></label>
+            <label>Language <input type="text" id="ov-language" placeholder="auto / C++ / Python" /></label>
+            <label>Pre-file Note <input type="text" id="ov-notes" placeholder="Optional note above block" /></label>
+            <label class="chk-inline"><input type="checkbox" id="ov-page-break" /> Page break before</label>
+            <label class="chk-inline"><input type="checkbox" id="ov-col-break" /> Column break before</label>
+          </div>
+        </div>
+        <textarea id="code-editor" class="code-editor" spellcheck="false" placeholder="Select a source or Markdown file to edit its contents here..."></textarea>
+      </div>
+
+      <div class="stage-panel" id="stage-tex">
+        <div class="tex-toolbar">
+          <span id="tex-stats">0 files · 0 lines</span>
+          <div>
+            <button type="button" class="btn btn-xs" id="btn-refresh-tex">Refresh .tex</button>
+            <button type="button" class="btn btn-xs" id="btn-copy-tex">Copy</button>
+          </div>
+        </div>
+        <pre id="tex-preview" class="tex-preview"></pre>
+      </div>
+    </section>
+
+    <aside class="pane pane-right">
+      <div class="pane-header">
+        <h2>PDF Output</h2>
+        <div class="pane-actions">
+          <select id="artifact-select" class="hidden"></select>
+          <button type="button" class="btn btn-xs" id="btn-view-mode" title="Switch between fast Sheet preview and native Vector PDF">Vector PDF</button>
+          <button type="button" class="btn btn-xs" id="btn-prev-page">Prev</button>
+          <span class="page-counter" id="page-counter">0 / 0</span>
+          <button type="button" class="btn btn-xs" id="btn-next-page">Next</button>
+          <button type="button" class="btn btn-xs" id="btn-zoom-out">-</button>
+          <button type="button" class="btn btn-xs" id="btn-zoom-in">+</button>
+        </div>
+      </div>
+
+      <div class="download-bar" id="download-bar">
+        <a class="btn btn-xs btn-secondary disabled" id="dl-pdf" download>Download PDF</a>
+        <a class="btn btn-xs btn-secondary disabled" id="dl-tex" download>Download .tex</a>
+        <a class="btn btn-xs btn-secondary disabled" id="dl-zip" download>Export All (.zip)</a>
+        <span class="build-status-text" id="build-status-text">Idle</span>
+      </div>
+
+      <div class="pdf-viewport" id="pdf-viewport">
+        <div class="empty-pdf-state" id="pdf-empty">
+          <p>Click <strong>Compile PDF</strong> to render high-DPI preview sheets.</p>
+          <p class="muted">All temporary LaTeX files compile inside an isolated server sandbox.</p>
+        </div>
+        <img id="pdf-page-img" class="pdf-page-img hidden" alt="Compiled PDF page preview" />
+        <iframe id="pdf-native-frame" class="pdf-native-frame hidden" title="Native PDF preview"></iframe>
+      </div>
+
+      <details class="console-drawer" open>
+        <summary>Compiler Log</summary>
+        <pre id="compile-log" class="compile-log">Ready.</pre>
+      </details>
+    </aside>
+  </main>
+
+  <dialog id="modal-new-file" class="modal">
+    <form method="dialog" id="form-new-file">
+      <h3>Create New Template or Note</h3>
+      <label>Relative Path
+        <input type="text" id="new-file-path" placeholder="Graphs/bfs.cpp" required />
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="btn-cancel-new-file">Cancel</button>
+        <button type="submit" class="btn btn-primary">Create File</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="modal-github" class="modal">
+    <form method="dialog" id="form-studio-github">
+      <h3>Import Public GitHub Repository</h3>
+      <label>Repository URL, branch/subdir link, or owner/repo
+        <input type="text" id="studio-github-url" placeholder="https://github.com/kth-competitive-programming/kactl" required />
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="btn-cancel-github">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="btn-submit-github">Import Repo</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="menu-repo-add" class="popover-menu hidden" role="menu" aria-label="Add to repository">
+    <div class="menu-group-label">In this workspace</div>
+    <button type="button" class="menu-item" id="btn-new-file" role="menuitem">New File…</button>
+    <button type="button" class="menu-item" id="btn-new-folder" role="menuitem">New Folder…</button>
+    <button type="button" class="menu-item" id="btn-add-files" role="menuitem">Add Files…</button>
+    <div class="menu-sep"></div>
+    <div class="menu-group-label">New workspace from</div>
+    <button type="button" class="menu-item" id="btn-upload-folder" role="menuitem">Upload Local Folder…</button>
+    <button type="button" class="menu-item" id="btn-upload-zip" role="menuitem">Upload .zip Archive…</button>
+    <button type="button" class="menu-item" id="btn-open-github" role="menuitem">Import GitHub Repo…</button>
+  </div>
+
+  <div id="menu-repo-options" class="popover-menu hidden" role="menu" aria-label="Repository options">
+    <div class="menu-group-label">Selection</div>
+    <button type="button" class="menu-item" id="btn-sel-all" role="menuitem">Select All</button>
+    <button type="button" class="menu-item" id="btn-sel-none" role="menuitem">Select None</button>
+    <button type="button" class="menu-item" id="btn-sel-invert" role="menuitem">Invert Selection</button>
+    <button type="button" class="menu-item" id="btn-sel-code" role="menuitem">Code Files Only</button>
+    <button type="button" class="menu-item" id="btn-sel-docs" role="menuitem">Docs Only (.md / .tex / .pdf)</button>
+    <div class="menu-sep"></div>
+    <div class="menu-group-label">Tree &amp; Sort</div>
+    <button type="button" class="menu-item" id="btn-expand-all" role="menuitem">Expand All Folders</button>
+    <button type="button" class="menu-item" id="btn-collapse-all" role="menuitem">Collapse All Folders</button>
+    <button type="button" class="menu-item" data-sort="dirs_first_alpha" role="menuitem">Sort: Folders First</button>
+    <button type="button" class="menu-item" data-sort="alpha" role="menuitem">Sort: Alphabetical</button>
+    <button type="button" class="menu-item" data-sort="extension" role="menuitem">Sort: By Extension</button>
+    <button type="button" class="menu-item" data-sort="custom" role="menuitem">Sort: Custom Order</button>
+    <button type="button" class="menu-item" id="btn-reset-order" role="menuitem">Reset Custom Order</button>
+    <div class="menu-sep"></div>
+    <div class="menu-group-label">Workspace</div>
+    <button type="button" class="menu-item" id="btn-rescan-repo" role="menuitem">Rescan Repository</button>
+    <button type="button" class="menu-item" id="btn-download-workspace" role="menuitem">Download Workspace (.zip)</button>
+    <button type="button" class="menu-item" id="btn-open-gh-ci" role="menuitem">GitHub Actions Auto-Build…</button>
+    <button type="button" class="menu-item danger" id="btn-menu-delete-workspace" role="menuitem">Delete Workspace…</button>
+  </div>
+
+  <div id="menu-profile" class="popover-menu hidden" role="menu" aria-label="Profile and CI options">
+    <div class="menu-group-label">Document Layout</div>
+    <button type="button" class="menu-item" id="btn-save-custom-style" role="menuitem">Save Layout as Custom Style…</button>
+    <button type="button" class="menu-item" id="btn-delete-custom-style" role="menuitem">Delete Selected Custom Style</button>
+    <div class="menu-sep"></div>
+    <div class="menu-group-label">Profile JSON &amp; CI</div>
+    <button type="button" class="menu-item" id="btn-import-profile" role="menuitem">Import Profile JSON…</button>
+    <button type="button" class="menu-item" id="btn-export-profile" role="menuitem">Export Full Profile JSON</button>
+    <button type="button" class="menu-item" id="btn-export-ci-profile" role="menuitem">Export Portable Layout (for CI)</button>
+    <div class="menu-sep"></div>
+    <button type="button" class="menu-item" id="btn-topbar-gh-ci" role="menuitem">GitHub Actions Auto-Build…</button>
+  </div>
+
+  <div id="menu-tree-item" class="popover-menu hidden" role="menu" aria-label="Item actions">
+    <button type="button" class="menu-item" id="item-act-rename" role="menuitem">Rename / Move…</button>
+    <button type="button" class="menu-item" id="item-act-duplicate" role="menuitem">Duplicate File</button>
+    <button type="button" class="menu-item" id="item-act-copy-path" role="menuitem">Copy Relative Path</button>
+    <div class="menu-sep"></div>
+    <button type="button" class="menu-item danger" id="item-act-delete" role="menuitem">Delete…</button>
+  </div>
+
+  <dialog id="modal-new-folder" class="modal">
+    <form method="dialog" id="form-new-folder">
+      <h3>Create Folder</h3>
+      <label>Folder Path
+        <input type="text" id="new-folder-path" placeholder="Dynamic_Programming" required />
+      </label>
+      <label class="modal-field">Starter File Name
+        <input type="text" id="new-folder-starter" value="template.cpp" required />
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="btn-cancel-new-folder">Cancel</button>
+        <button type="submit" class="btn btn-primary">Create Folder</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="modal-rename" class="modal">
+    <form method="dialog" id="form-rename">
+      <h3>Rename or Move Item</h3>
+      <p class="modal-desc">Current path: <code id="rename-old-path"></code></p>
+      <label>New Relative Path
+        <input type="text" id="rename-new-path" required />
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="btn-cancel-rename">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Path</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="modal-github-ci" class="modal modal-wide">
+    <h3>Auto-Build PDFs with GitHub Actions</h3>
+    <p class="modal-desc">
+      Commit <code>.github/workflows/repo2pdf.yml</code> to rebuild your repository PDF on every push.
+      Include your exported <code>repo2pdf.profile.json</code> in the repo root to keep your exact custom layout.
+    </p>
+    <div class="ci-config-grid">
+      <label>Delivery Mode
+        <select id="ci-mode-select">
+          <option value="artifact">Upload Workflow Artifact</option>
+          <option value="commit">Auto-Commit PDF to Repo</option>
+          <option value="release">Publish to Rolling GitHub Release</option>
+        </select>
+      </label>
+      <label>Branch
+        <input type="text" id="ci-branch" value="main" />
+      </label>
+      <label>Output Folder
+        <input type="text" id="ci-output-dir" value="dist" />
+      </label>
+      <label>Output Basename
+        <input type="text" id="ci-basename" value="Repo2PDF_Output" />
+      </label>
+    </div>
+    <label class="chk-inline ci-check">
+      <input type="checkbox" id="ci-use-custom-profile" checked />
+      <span>Use custom <code>repo2pdf.profile.json</code> layout (with fallback preset)</span>
+    </label>
+    <pre id="ci-workflow-preview" class="workflow-code"></pre>
+    <div class="modal-actions modal-actions-split">
+      <div class="modal-actions-left">
+        <button type="button" class="btn btn-secondary" id="btn-ci-download-profile">Download repo2pdf.profile.json</button>
+        <button type="button" class="btn btn-secondary" id="btn-ci-download-yml">Download repo2pdf.yml</button>
+      </div>
+      <div class="modal-actions-right">
+        <button type="button" class="btn btn-primary" id="btn-ci-copy">Copy YAML</button>
+        <button type="button" class="btn btn-ghost" id="btn-close-gh-ci">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="modal-ui-style" class="modal modal-wide">
+    <h3>Studio Appearance &amp; Custom UI Style</h3>
+    <p class="modal-desc">Choose a built-in Studio theme, fine-tune palette tokens, or load your own <code>.css</code> / <code>.json</code> theme.</p>
+    <div class="ui-theme-grid" id="ui-theme-grid"></div>
+    <div class="theme-tweaker-grid">
+      <label>Canvas <input type="color" id="ui-tok-ground" /></label>
+      <label>Surface <input type="color" id="ui-tok-surface" /></label>
+      <label>Text <input type="color" id="ui-tok-ink" /></label>
+      <label>Accent <input type="color" id="ui-tok-accent" /></label>
+      <label>Border <input type="color" id="ui-tok-border" /></label>
+      <label>Radius (<span id="ui-tok-radius-val">5px</span>)
+        <input type="range" id="ui-tok-radius" min="0" max="12" value="5" />
+      </label>
+      <label>Font Size (<span id="ui-tok-font-val">14px</span>)
+        <input type="range" id="ui-tok-font" min="13" max="16" value="14" />
+      </label>
+    </div>
+    <label class="modal-field">Custom CSS Override (applied live)
+      <textarea id="custom-ui-css" class="custom-css-editor" spellcheck="false" placeholder="/* Example: .topbar { box-shadow: none; } */"></textarea>
+    </label>
+    <div class="modal-actions modal-actions-split">
+      <div class="modal-actions-left">
+        <button type="button" class="btn btn-secondary" id="btn-import-ui-theme">Load Theme (.css / .json)</button>
+        <button type="button" class="btn btn-secondary" id="btn-export-ui-theme">Export Theme (.json)</button>
+        <button type="button" class="btn btn-ghost" id="btn-reset-ui-theme">Reset</button>
+      </div>
+      <div class="modal-actions-right">
+        <button type="button" class="btn btn-primary" id="btn-close-ui-style">Done</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="modal-save-style" class="modal">
+    <form method="dialog" id="form-save-style">
+      <h3>Save Custom Document Style</h3>
+      <p class="modal-desc">Save your current 9-category layout settings as a reusable preset in this browser.</p>
+      <label>Style Name
+        <input type="text" id="custom-style-name" placeholder="e.g. Dark Print Handbook" required />
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="btn-cancel-save-style">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Style</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="modal-confirm" class="modal">
+    <h3 id="confirm-title">Confirm Delete</h3>
+    <p id="confirm-message" class="modal-desc"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-ghost" id="btn-confirm-cancel">Cancel</button>
+      <button type="button" class="btn btn-danger" id="btn-confirm-ok">Delete</button>
+    </div>
+  </dialog>
+
+  <input type="file" id="input-folder-upload" webkitdirectory directory multiple class="file-input-hidden" />
+  <input type="file" id="input-zip-upload" accept=".zip,application/zip" class="file-input-hidden" />
+  <input type="file" id="input-add-files" multiple class="file-input-hidden" />
+  <input type="file" id="input-import-profile" accept=".json,application/json" class="file-input-hidden" />
+  <input type="file" id="input-import-ui-theme" accept=".css,.json,text/css,application/json" class="file-input-hidden" />
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

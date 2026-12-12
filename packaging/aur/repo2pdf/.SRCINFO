@@ -1,0 +1,27 @@
+pkgbase = repo2pdf
+	pkgdesc = Turn any Git repository into a print-ready LaTeX PDF handbook (CLI, Pipes, TUI, PyQt5 GUI, Web Studio)
+	pkgver = 3.0.0
+	pkgrel = 1
+	url = https://github.com/Ahmed-Salamaa/repo2pdf
+	arch = any
+	license = MIT
+	makedepends = python-setuptools
+	makedepends = python-wheel
+	depends = python
+	depends = python-pyqt5
+	depends = hicolor-icon-theme
+	depends = pandoc-cli
+	depends = librsvg
+	depends = poppler
+	depends = texlive-bin
+	depends = texlive-basic
+	depends = texlive-latex
+	depends = texlive-latexrecommended
+	depends = texlive-latexextra
+	optdepends = texlive-xetex: XeLaTeX engine support
+	optdepends = texlive-luatex: LuaLaTeX engine support
+	optdepends = gunicorn: Production multi-worker WSGI web server
+	source = repo2pdf-3.0.0.tar.gz::https://github.com/Ahmed-Salamaa/repo2pdf/archive/refs/tags/v3.0.0.tar.gz
+	sha256sums = SKIP
+
+pkgname = repo2pdf

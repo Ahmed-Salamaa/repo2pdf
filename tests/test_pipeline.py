@@ -6,19 +6,19 @@ from unittest import mock
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from cp2pdf.core import arabic_renderer, tools
-from cp2pdf.core.code_processor import compute_kactl_hash, preprocess_code_file
-from cp2pdf.core.md_converter import pre_process_md
-from cp2pdf.core.pipeline import generate_preview_tex_string, run_build_pipeline
-from cp2pdf.core.profile import BuildProfile, CodeConfig, ItemOverride, get_preset_profile
-from cp2pdf.core.tex_builder import generate_master_tex, strip_first_latex_heading
-from cp2pdf.core.unicode_utils import (
+from repo2pdf.core import arabic_renderer, tools
+from repo2pdf.core.code_processor import compute_kactl_hash, preprocess_code_file
+from repo2pdf.core.md_converter import pre_process_md
+from repo2pdf.core.pipeline import generate_preview_tex_string, run_build_pipeline
+from repo2pdf.core.profile import BuildProfile, CodeConfig, ItemOverride, get_preset_profile
+from repo2pdf.core.tex_builder import generate_master_tex, strip_first_latex_heading
+from repo2pdf.core.unicode_utils import (
     contains_arabic,
     wrap_arabic_runs_for_latex,
     wrap_arabic_runs_for_listings,
     wrap_arabic_runs_in_plain_latex,
 )
-from cp2pdf.main import run_app
+from repo2pdf.main import run_app
 
 
 class TestAdvancedPipeline(unittest.TestCase):
@@ -80,7 +80,7 @@ class TestAdvancedPipeline(unittest.TestCase):
             cli_out = os.path.join(tmp, "cli_out")
             rc = run_app(["build", sample_dir, "-o", cli_out, "--preset", "print_ink_saver", "--columns", "2"])
             self.assertEqual(rc, 0)
-            self.assertTrue(os.path.exists(os.path.join(cli_out, "CP_Template.pdf")))
+            self.assertTrue(os.path.exists(os.path.join(cli_out, "Repo2PDF_Output.pdf")))
 
     def test_pdflatex_sanitizes_unicode_emojis_and_bullets(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -159,8 +159,8 @@ class TestAdvancedPipeline(unittest.TestCase):
 
             xe_tex = os.path.join(tex_dir, "xe.tex")
             generate_master_tex([ar_cpp], [proc_cpp], repo, xe_tex, profile=p, effective_engine="xelatex", arabic_active=True)
-            self.assertTrue(os.path.isfile(os.path.join(tex_dir, "cp2pdf_ar_regular.ttf")))
-            self.assertTrue(os.path.isfile(os.path.join(tex_dir, "cp2pdf_ar_bold.ttf")))
+            self.assertTrue(os.path.isfile(os.path.join(tex_dir, "repo2pdf_ar_regular.ttf")))
+            self.assertTrue(os.path.isfile(os.path.join(tex_dir, "repo2pdf_ar_bold.ttf")))
             with open(xe_tex, "r", encoding="utf-8") as xf:
                 xe_src = xf.read()
             self.assertIn(r"\TeXXeTstate=1", xe_src)
@@ -183,8 +183,8 @@ class TestAdvancedPipeline(unittest.TestCase):
             p_fb.project.output_dir = os.path.join(tmp, "fb_out")
             p_fb.project.latex_engine = "pdflatex"
             p_fb.project.compile_passes = 1
-            with mock.patch("cp2pdf.core.tools.is_unicode_engine_available", return_value=False):
-                with mock.patch("cp2pdf.core.arabic_renderer.is_available", return_value=False):
+            with mock.patch("repo2pdf.core.tools.is_unicode_engine_available", return_value=False):
+                with mock.patch("repo2pdf.core.arabic_renderer.is_available", return_value=False):
                     fb_res = run_build_pipeline(p_fb)
             self.assertTrue(any("Arabic text detected" in w for w in fb_res.warnings), fb_res.warnings)
 
@@ -212,7 +212,7 @@ class TestAdvancedPipeline(unittest.TestCase):
                 p_vec.project.compile_passes = 1
                 p_vec.project.output_format = "both"
                 p_vec.cover.cover_title = "مرجع المسابقات"
-                with mock.patch("cp2pdf.core.tools.is_unicode_engine_available", return_value=False):
+                with mock.patch("repo2pdf.core.tools.is_unicode_engine_available", return_value=False):
                     vec_res = run_build_pipeline(p_vec)
                 self.assertTrue(vec_res.success, vec_res.log_text)
                 self.assertTrue(os.path.exists(vec_res.artifacts[0].pdf_path))
@@ -221,7 +221,7 @@ class TestAdvancedPipeline(unittest.TestCase):
                     vec_tex = tf.read()
                 self.assertIn(r"\cpArImg{", vec_tex)
                 display_lines = "\n".join(
-                    ln for ln in vec_tex.splitlines() if not ln.startswith(r"\typeout{CP2PDF_FILE:")
+                    ln for ln in vec_tex.splitlines() if not ln.startswith(r"\typeout{REPO2PDF_FILE:")
                 )
                 self.assertNotIn("?????", display_lines)
 
@@ -276,6 +276,34 @@ class TestAdvancedPipeline(unittest.TestCase):
                 elif hstyle == "Underlined Bold":
                     self.assertIn(r"\cpUline{", tex_src)
                     self.assertIn(r"\section[", tex_src)
+
+    def test_unix_pipes_stdin_and_from_stdin(self):
+        import io
+
+        fake_stdin = io.TextIOWrapper(io.BytesIO(b"# Pipe Note\n\nHello from stdin pipe.\n"), encoding="utf-8")
+        fake_stdout = io.TextIOWrapper(io.BytesIO(), encoding="utf-8")
+        with mock.patch.object(sys, "stdin", fake_stdin), mock.patch.object(sys, "stdout", fake_stdout):
+            rc = run_app(["build", "-", "--stdin-name", "note.md", "--preset", "tech_docs", "--stdout"])
+        self.assertEqual(rc, 0)
+        pdf_out = fake_stdout.buffer.getvalue()
+        self.assertTrue(pdf_out.startswith(b"%PDF-"), "Expected real PDF bytes on stdout")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            a_py = os.path.join(tmp, "alpha.py")
+            b_md = os.path.join(tmp, "guide.md")
+            with open(a_py, "w", encoding="utf-8") as f:
+                f.write("def hello():\n    return 42\n")
+            with open(b_md, "w", encoding="utf-8") as f:
+                f.write("# Stdin File List\n")
+
+            list_stdin = io.StringIO(f"{a_py}\n{b_md}\n")
+            list_stdout = io.TextIOWrapper(io.BytesIO(), encoding="utf-8")
+            with mock.patch.object(sys, "stdin", list_stdin), mock.patch.object(sys, "stdout", list_stdout):
+                rc2 = run_app(["build", "--from-stdin", "--preset", "codebase_handbook", "--format", "tex", "--stdout"])
+            self.assertEqual(rc2, 0)
+            tex2 = list_stdout.buffer.getvalue().decode("utf-8")
+            self.assertIn("alpha.py", tex2)
+            self.assertIn("REPO2PDF_FILE:guide.md", tex2)
 
 
 if __name__ == "__main__":

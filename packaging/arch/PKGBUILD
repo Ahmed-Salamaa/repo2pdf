@@ -1,11 +1,11 @@
 # Maintainer: Ahmed Salama <https://github.com/Ahmed-Salamaa>
 
-pkgname=cp2pdf
-pkgver=2.2.0
+pkgname=repo2pdf
+pkgver=3.0.0
 pkgrel=1
-pkgdesc="Competitive Programming Team Reference Document Studio (CLI, TUI, PyQt5 GUI, and Web App)"
+pkgdesc="Turn any Git repository into a print-ready LaTeX PDF handbook (CLI, Pipes, TUI, PyQt5 GUI, Web Studio)"
 arch=('any')
-url="https://github.com/Ahmed-Salamaa/cp2pdf"
+url="https://github.com/Ahmed-Salamaa/repo2pdf"
 license=('MIT')
 depends=(
   'python'
@@ -30,11 +30,11 @@ makedepends=(
   'python-wheel'
 )
 # For AUR releases from upstream tag, replace local tarball source with:
-# "${pkgname}-${pkgver}.tar.gz::https://github.com/Ahmed-Salamaa/cp2pdf/archive/refs/tags/v${pkgver}.tar.gz"
+# "${pkgname}-${pkgver}.tar.gz::https://github.com/Ahmed-Salamaa/repo2pdf/archive/refs/tags/v${pkgver}.tar.gz"
 source=(
   "${pkgname}-${pkgver}.tar.gz"
-  "cp2pdf.desktop"
-  "cp2pdf.svg"
+  "repo2pdf.desktop"
+  "repo2pdf.svg"
 )
 sha256sums=('SKIP' 'SKIP' 'SKIP')
 
@@ -79,16 +79,16 @@ with zipfile.ZipFile(wheels[0], "r") as zf:
 bin_dir = os.path.join(pkgdir, "usr", "bin")
 os.makedirs(bin_dir, exist_ok=True)
 entrypoints = {
-    "cp2pdf": "run_app",
-    "cp2pdf-gui": "run_gui_entry",
-    "cp2pdf-web": "run_web_entry",
+    "repo2pdf": "run_app",
+    "repo2pdf-gui": "run_gui_entry",
+    "repo2pdf-web": "run_web_entry",
 }
 for name, func in entrypoints.items():
     script_path = os.path.join(bin_dir, name)
     with open(script_path, "w", encoding="utf-8") as f:
         f.write(
             "#!/usr/bin/python3\n"
-            f"from cp2pdf.main import {func}\n"
+            f"from repo2pdf.main import {func}\n"
             f"if __name__ == '__main__':\n"
             f"    raise SystemExit({func}())\n"
         )
@@ -100,9 +100,10 @@ PY
 
   install -dm755 "$pkgdir/usr/share/$pkgname/samples"
   cp -r samples/sample_repo "$pkgdir/usr/share/$pkgname/samples/sample_repo"
+  cp -r samples/docs_repo "$pkgdir/usr/share/$pkgname/samples/docs_repo"
   install -Dm644 .env.example "$pkgdir/usr/share/$pkgname/.env.example"
-  install -Dm644 "$srcdir/cp2pdf.desktop" "$pkgdir/usr/share/applications/cp2pdf.desktop"
-  install -Dm644 "$srcdir/cp2pdf.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/cp2pdf.svg"
+  install -Dm644 "$srcdir/repo2pdf.desktop" "$pkgdir/usr/share/applications/repo2pdf.desktop"
+  install -Dm644 "$srcdir/repo2pdf.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/repo2pdf.svg"
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
   install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
 }

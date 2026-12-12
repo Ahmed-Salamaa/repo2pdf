@@ -1,20 +1,21 @@
 services:
-  cp2pdf-web:
+  repo2pdf:
     build: .
+    image: ghcr.io/ahmed-salamaa/repo2pdf:latest
     ports:
-      - "${CP2PDF_PORT:-8000}:8000"
+      - "${REPO2PDF_PORT:-8000}:8000"
     env_file:
       - .env.example
       - path: .env
         required: false
     environment:
       - PORT=8000
-      - CP2PDF_DATA_DIR=/data/cp2pdf_workspaces
-      - CP2PDF_ENV=${CP2PDF_ENV:-production}
-      - CP2PDF_TRUST_PROXY=${CP2PDF_TRUST_PROXY:-1}
+      - REPO2PDF_DATA_DIR=/data/repo2pdf_workspaces
+      - REPO2PDF_ENV=${REPO2PDF_ENV:-production}
+      - REPO2PDF_TRUST_PROXY=${REPO2PDF_TRUST_PROXY:-1}
     volumes:
-      - cp2pdf_data:/data/cp2pdf_workspaces
+      - repo2pdf_data:/data/repo2pdf_workspaces
     restart: unless-stopped
 
 volumes:
-  cp2pdf_data:
+  repo2pdf_data:

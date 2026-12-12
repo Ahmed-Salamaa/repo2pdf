@@ -1,0 +1,16 @@
+name: Feature Request
+description: Propose a new layout customization, CLI option, or Web/Desktop UI improvement
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Feature Summary
+      description: Describe the capability you would like added and why it helps repository documentation, notes, or handbook users.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Proposed Interface / Profile Option
+      description: Mention any CLI flags, BuildProfile fields, or Studio UI flows you have in mind.

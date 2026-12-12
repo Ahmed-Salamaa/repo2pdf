@@ -1,4 +1,4 @@
-"""Cross-platform PyInstaller binary builder and smoke tester for CP2PDF v2.0."""
+"""Cross-platform PyInstaller binary builder and smoke tester for Repo2PDF v3.0."""
 
 from __future__ import annotations
 
@@ -11,24 +11,25 @@ import sys
 from typing import List, Optional
 
 HIDDEN_IMPORTS = [
-    "cp2pdf.ui.config_menu",
-    "cp2pdf.ui.tree_selector",
-    "cp2pdf.ui.dir_picker",
-    "cp2pdf.gui.app",
-    "cp2pdf.gui.widgets",
-    "cp2pdf.gui.preview_pane",
-    "cp2pdf.gui.theme",
-    "cp2pdf.web.server",
-    "cp2pdf.web.app",
-    "cp2pdf.web.storage",
-    "cp2pdf.web.db",
-    "cp2pdf.web.wsgi",
-    "cp2pdf.core.github_fetcher",
-    "cp2pdf.resources",
-    "cp2pdf.env",
-    "cp2pdf.core.tools",
-    "cp2pdf.core.unicode_utils",
-    "cp2pdf.core.arabic_renderer",
+    "repo2pdf.ui.config_menu",
+    "repo2pdf.ui.tree_selector",
+    "repo2pdf.ui.dir_picker",
+    "repo2pdf.gui.app",
+    "repo2pdf.gui.widgets",
+    "repo2pdf.gui.preview_pane",
+    "repo2pdf.gui.theme",
+    "repo2pdf.web.server",
+    "repo2pdf.web.app",
+    "repo2pdf.web.storage",
+    "repo2pdf.web.db",
+    "repo2pdf.web.wsgi",
+    "repo2pdf.core.github_fetcher",
+    "repo2pdf.core.ci_templates",
+    "repo2pdf.resources",
+    "repo2pdf.env",
+    "repo2pdf.core.tools",
+    "repo2pdf.core.unicode_utils",
+    "repo2pdf.core.arabic_renderer",
 ]
 
 # Python fallbacks bundled only in the full release (page previews and SVG conversion).
@@ -67,9 +68,10 @@ def build_pyinstaller_args(
     is_win = (target_os or platform.system()).lower().startswith("win")
     sep = ";" if is_win else ":"
 
-    static_src = os.path.join(repo_root, "cp2pdf", "web", "static")
-    fonts_src = os.path.join(repo_root, "cp2pdf", "fonts")
+    static_src = os.path.join(repo_root, "repo2pdf", "web", "static")
+    fonts_src = os.path.join(repo_root, "repo2pdf", "fonts")
     samples_src = os.path.join(repo_root, "samples", "sample_repo")
+    docs_samples_src = os.path.join(repo_root, "samples", "docs_repo")
     env_example_src = os.path.join(repo_root, ".env.example")
     entry_script = os.path.join(repo_root, "run.py")
 
@@ -85,12 +87,14 @@ def build_pyinstaller_args(
         "--paths",
         repo_root,
         "--add-data",
-        f"{static_src}{sep}cp2pdf/web/static",
+        f"{static_src}{sep}repo2pdf/web/static",
         "--add-data",
         f"{samples_src}{sep}samples/sample_repo",
     ]
+    if os.path.isdir(docs_samples_src):
+        args.extend(["--add-data", f"{docs_samples_src}{sep}samples/docs_repo"])
     if os.path.isdir(fonts_src):
-        args.extend(["--add-data", f"{fonts_src}{sep}cp2pdf/fonts"])
+        args.extend(["--add-data", f"{fonts_src}{sep}repo2pdf/fonts"])
     if os.path.isfile(env_example_src):
         args.extend(["--add-data", f"{env_example_src}{sep}."])
     if tectonic_cache:
@@ -128,7 +132,7 @@ def write_sha256(file_path: str) -> str:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    parser = argparse.ArgumentParser(description="Build standalone CP2PDF binary via PyInstaller.")
+    parser = argparse.ArgumentParser(description="Build standalone Repo2PDF binary via PyInstaller.")
     parser.add_argument("--name", default=None, help="Output binary base name.")
     parser.add_argument("--onedir", action="store_true", help="Build directory bundle instead of single-file binary.")
     parser.add_argument(
@@ -146,7 +150,7 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
     tag = normalize_platform_tag()
-    bin_name = args.name or f"cp2pdf-{tag}"
+    bin_name = args.name or f"repo2pdf-{tag}"
 
     has_pyqt = True
     try:

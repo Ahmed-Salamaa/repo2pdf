@@ -12,10 +12,10 @@ import yaml
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from cp2pdf.core.pipeline import BuildResult, _resolve_mode_timeouts
-from cp2pdf.core.tex_builder import sanitize_untrusted_tex
-from cp2pdf.env import load_dotenv, load_settings, resolve_timeout
-from cp2pdf.web.app import create_app
+from repo2pdf.core.pipeline import BuildResult, _resolve_mode_timeouts
+from repo2pdf.core.tex_builder import sanitize_untrusted_tex
+from repo2pdf.env import load_dotenv, load_settings, resolve_timeout
+from repo2pdf.web.app import create_app
 from tests.test_web import _call_wsgi
 
 
@@ -57,6 +57,8 @@ class TestMultiUserWeb(unittest.TestCase):
                 ("GET", f"/api/projects/{pid_a}", ""),
                 ("DELETE", f"/api/projects/{pid_a}", ""),
                 ("POST", f"/api/projects/{pid_a}/files", ""),
+                ("POST", f"/api/projects/{pid_a}/rename", ""),
+                ("GET", f"/api/projects/{pid_a}/archive.zip", ""),
                 ("PUT", f"/api/projects/{pid_a}/profile", "rescan=0"),
                 ("GET", f"/api/projects/{pid_a}/file", "path=Math/math.cpp"),
                 ("DELETE", f"/api/projects/{pid_a}/file", "path=Math/math.cpp"),
@@ -64,7 +66,12 @@ class TestMultiUserWeb(unittest.TestCase):
                 ("GET", f"/api/jobs/{jid_a}", ""),
                 ("GET", f"/api/jobs/{jid_a}/download/bundle.zip", ""),
             ]:
-                req_body = json.dumps({"files": []}).encode("utf-8") if path.endswith("/files") else b"{}"
+                if path.endswith("/files"):
+                    req_body = json.dumps({"files": []}).encode("utf-8")
+                elif path.endswith("/rename"):
+                    req_body = json.dumps({"old_path": "Math/math.cpp", "new_path": "Math/m2.cpp"}).encode("utf-8")
+                else:
+                    req_body = b"{}"
                 st_b, _, _ = _call_wsgi(app, method, path, query=query, body=req_body, content_type="application/json", session_id=sid_b)
                 self.assertTrue(st_b.startswith("403"), f"Expected 403 for {method} {path}, got {st_b}")
 
@@ -78,7 +85,7 @@ class TestMultiUserWeb(unittest.TestCase):
             self.assertNotIn(pid_a, ids_b)
 
     def test_cross_worker_sqlite_persistence(self):
-        """Simulate two independent Gunicorn workers sharing CP2PDF_DATA_DIR."""
+        """Simulate two independent Gunicorn workers sharing REPO2PDF_DATA_DIR."""
         with tempfile.TemporaryDirectory() as shared_dir:
             worker1 = create_app(data_dir=shared_dir)
             worker2 = create_app(data_dir=shared_dir)
@@ -150,7 +157,7 @@ class TestMultiUserWeb(unittest.TestCase):
             self.assertTrue(all(p >= 1 for p in pages))
 
     def test_rate_limit_and_untrusted_tex_sanitizer(self):
-        with mock.patch.dict(os.environ, {"CP2PDF_MAX_BUILDS_PER_MIN": "2"}):
+        with mock.patch.dict(os.environ, {"REPO2PDF_MAX_BUILDS_PER_MIN": "2"}):
             with tempfile.TemporaryDirectory() as td:
                 app = create_app(data_dir=td)
                 sid = "rate_limit_user_token"
@@ -185,6 +192,14 @@ class TestMultiUserWeb(unittest.TestCase):
 
     def test_dotenv_and_local_open_vs_web_bounded_timeouts(self):
         timeout_keys = (
+            "REPO2PDF_LOCAL_COMPILE_TIMEOUT_SEC",
+            "REPO2PDF_LOCAL_TOOL_TIMEOUT_SEC",
+            "REPO2PDF_WEB_COMPILE_TIMEOUT_SEC",
+            "REPO2PDF_COMPILE_TIMEOUT_SEC",
+            "REPO2PDF_WEB_PANDOC_TIMEOUT_SEC",
+            "REPO2PDF_WEB_SVG_TIMEOUT_SEC",
+            "REPO2PDF_WEB_RENDER_TIMEOUT_SEC",
+            "REPO2PDF_GITHUB_TIMEOUT_SEC",
             "CP2PDF_LOCAL_COMPILE_TIMEOUT_SEC",
             "CP2PDF_LOCAL_TOOL_TIMEOUT_SEC",
             "CP2PDF_WEB_COMPILE_TIMEOUT_SEC",
@@ -199,18 +214,18 @@ class TestMultiUserWeb(unittest.TestCase):
             with open(env_file, "w", encoding="utf-8") as f:
                 f.write(
                     "# comment\n"
-                    "CP2PDF_LOCAL_COMPILE_TIMEOUT_SEC=0\n"
-                    "CP2PDF_WEB_COMPILE_TIMEOUT_SEC='240'\n"
-                    "CP2PDF_WEB_PANDOC_TIMEOUT_SEC=90\n"
-                    "CP2PDF_WEB_SVG_TIMEOUT_SEC=45\n"
-                    "CP2PDF_WEB_RENDER_TIMEOUT_SEC=90\n"
-                    "export CP2PDF_TEST_QUOTED=\"hello world\"\n"
+                    "REPO2PDF_LOCAL_COMPILE_TIMEOUT_SEC=0\n"
+                    "REPO2PDF_WEB_COMPILE_TIMEOUT_SEC='240'\n"
+                    "REPO2PDF_WEB_PANDOC_TIMEOUT_SEC=90\n"
+                    "REPO2PDF_WEB_SVG_TIMEOUT_SEC=45\n"
+                    "REPO2PDF_WEB_RENDER_TIMEOUT_SEC=90\n"
+                    "export REPO2PDF_TEST_QUOTED=\"hello world\"\n"
                 )
 
             with mock.patch.dict(os.environ, {}, clear=False):
                 for key in timeout_keys:
                     os.environ.pop(key, None)
-                os.environ["CP2PDF_TEST_QUOTED"] = "preexisting"
+                os.environ["REPO2PDF_TEST_QUOTED"] = "preexisting"
 
                 # Unset defaults: both local and web modes run with no timeout limits
                 self.assertEqual(_resolve_mode_timeouts(is_web=False), (None, None, None))
@@ -231,8 +246,8 @@ class TestMultiUserWeb(unittest.TestCase):
                     os.environ.pop(key, None)
 
                 loaded = load_dotenv(dotenv_path=env_file, override=False)
-                self.assertEqual(loaded["CP2PDF_WEB_COMPILE_TIMEOUT_SEC"], "240")
-                self.assertEqual(os.environ["CP2PDF_TEST_QUOTED"], "preexisting")
+                self.assertEqual(loaded["REPO2PDF_WEB_COMPILE_TIMEOUT_SEC"], "240")
+                self.assertEqual(os.environ["REPO2PDF_TEST_QUOTED"], "preexisting")
 
                 self.assertEqual(_resolve_mode_timeouts(is_web=False), (None, None, None))
                 self.assertEqual(_resolve_mode_timeouts(is_web=True), (240, 90, 45))
@@ -251,7 +266,7 @@ class TestMultiUserWeb(unittest.TestCase):
 
     def test_dev_vs_prod_failure_diagnostics_and_auto_cleanup(self):
         # 1. Production mode redacts internal server paths while keeping repo-relative file attribution
-        with mock.patch.dict(os.environ, {"CP2PDF_ENV": "production", "CP2PDF_MAX_JOBS_PER_PROJECT": "1"}):
+        with mock.patch.dict(os.environ, {"REPO2PDF_ENV": "production", "REPO2PDF_MAX_JOBS_PER_PROJECT": "1"}):
             with tempfile.TemporaryDirectory() as td:
                 app = create_app(data_dir=td)
                 try:
@@ -295,7 +310,7 @@ class TestMultiUserWeb(unittest.TestCase):
                     app.manager.close()
 
         # 2. Development mode retains full paths and verbose log tail
-        with mock.patch.dict(os.environ, {"CP2PDF_ENV": "development"}):
+        with mock.patch.dict(os.environ, {"REPO2PDF_ENV": "development"}):
             with tempfile.TemporaryDirectory() as td:
                 app = create_app(data_dir=td)
                 try:
@@ -321,7 +336,10 @@ class TestMultiUserWeb(unittest.TestCase):
 
     def test_centralized_load_settings_overrides(self):
         with mock.patch.dict(os.environ, {}, clear=False):
-            for key in ("CP2PDF_MAX_UPLOAD_MB", "CP2PDF_MAX_DISK_MB", "CP2PDF_MD_CACHE_MAX_MB"):
+            for key in (
+                "REPO2PDF_MAX_UPLOAD_MB", "REPO2PDF_MAX_DISK_MB", "REPO2PDF_MD_CACHE_MAX_MB",
+                "CP2PDF_MAX_UPLOAD_MB", "CP2PDF_MAX_DISK_MB", "CP2PDF_MD_CACHE_MAX_MB",
+            ):
                 os.environ.pop(key, None)
             default_cfg = load_settings()
             self.assertEqual(default_cfg.max_upload_mb, 128)
@@ -331,14 +349,14 @@ class TestMultiUserWeb(unittest.TestCase):
         with mock.patch.dict(
             os.environ,
             {
-                "CP2PDF_ENV": "production",
-                "CP2PDF_DEFAULT_UI": "gui",
-                "CP2PDF_HOST": "0.0.0.0",
-                "CP2PDF_PORT": "9090",
-                "CP2PDF_MD_CACHE_MAX_MB": "128",
-                "CP2PDF_RENDER_DPI": "150",
-                "CP2PDF_TEX_EXTRA_MEM": "25000000",
-                "CP2PDF_RETENTION_MINUTES": "45",
+                "REPO2PDF_ENV": "production",
+                "REPO2PDF_DEFAULT_UI": "gui",
+                "REPO2PDF_HOST": "0.0.0.0",
+                "REPO2PDF_PORT": "9090",
+                "REPO2PDF_MD_CACHE_MAX_MB": "128",
+                "REPO2PDF_RENDER_DPI": "150",
+                "REPO2PDF_TEX_EXTRA_MEM": "25000000",
+                "REPO2PDF_RETENTION_MINUTES": "45",
             },
             clear=False,
         ):
@@ -352,41 +370,47 @@ class TestMultiUserWeb(unittest.TestCase):
             self.assertEqual(cfg.tex_extra_mem, 25000000)
             self.assertEqual(cfg.retention_seconds, 45 * 60.0)
 
+        # Verify legacy CP2PDF_* env var fallback when REPO2PDF_* is unset
+        with mock.patch.dict(os.environ, {"CP2PDF_HOST": "10.0.0.5"}, clear=False):
+            os.environ.pop("REPO2PDF_HOST", None)
+            legacy_cfg = load_settings()
+            self.assertEqual(legacy_cfg.host, "10.0.0.5")
+
     def test_env_example_single_source_of_truth(self):
         repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-        test_keys = ("CP2PDF_TEST_S1", "CP2PDF_TEST_S2", "CP2PDF_TEST_S3")
+        test_keys = ("REPO2PDF_TEST_S1", "REPO2PDF_TEST_S2", "REPO2PDF_TEST_S3")
 
         with tempfile.TemporaryDirectory() as td:
             ex_file = os.path.join(td, ".env.example")
             with open(ex_file, "w", encoding="utf-8") as f:
                 f.write(
-                    "CP2PDF_TEST_S1=from_example\n"
-                    "CP2PDF_TEST_S2=from_example\n"
-                    "CP2PDF_TEST_S3=from_example\n"
+                    "REPO2PDF_TEST_S1=from_example\n"
+                    "REPO2PDF_TEST_S2=from_example\n"
+                    "REPO2PDF_TEST_S3=from_example\n"
                 )
 
             with mock.patch("os.getcwd", return_value=td):
-                with mock.patch.dict(os.environ, {"CP2PDF_TEST_S3": "from_os_env"}, clear=False):
-                    for k in ("CP2PDF_TEST_S1", "CP2PDF_TEST_S2"):
+                with mock.patch.dict(os.environ, {"REPO2PDF_TEST_S3": "from_os_env"}, clear=False):
+                    for k in ("REPO2PDF_TEST_S1", "REPO2PDF_TEST_S2"):
                         os.environ.pop(k, None)
                     loaded = load_dotenv()
-                    self.assertEqual(loaded["CP2PDF_TEST_S1"], "from_example")
-                    self.assertEqual(os.environ["CP2PDF_TEST_S1"], "from_example")
-                    self.assertEqual(os.environ["CP2PDF_TEST_S2"], "from_example")
-                    self.assertEqual(os.environ["CP2PDF_TEST_S3"], "from_os_env")
+                    self.assertEqual(loaded["REPO2PDF_TEST_S1"], "from_example")
+                    self.assertEqual(os.environ["REPO2PDF_TEST_S1"], "from_example")
+                    self.assertEqual(os.environ["REPO2PDF_TEST_S2"], "from_example")
+                    self.assertEqual(os.environ["REPO2PDF_TEST_S3"], "from_os_env")
 
                 with open(os.path.join(td, ".env"), "w", encoding="utf-8") as f:
-                    f.write("CP2PDF_TEST_S2=from_dotenv\nCP2PDF_TEST_S3=from_dotenv\n")
+                    f.write("REPO2PDF_TEST_S2=from_dotenv\nREPO2PDF_TEST_S3=from_dotenv\n")
 
-                with mock.patch.dict(os.environ, {"CP2PDF_TEST_S3": "from_os_env"}, clear=False):
-                    for k in ("CP2PDF_TEST_S1", "CP2PDF_TEST_S2"):
+                with mock.patch.dict(os.environ, {"REPO2PDF_TEST_S3": "from_os_env"}, clear=False):
+                    for k in ("REPO2PDF_TEST_S1", "REPO2PDF_TEST_S2"):
                         os.environ.pop(k, None)
                     loaded2 = load_dotenv()
-                    self.assertEqual(loaded2["CP2PDF_TEST_S1"], "from_example")
-                    self.assertEqual(loaded2["CP2PDF_TEST_S2"], "from_dotenv")
-                    self.assertEqual(os.environ["CP2PDF_TEST_S1"], "from_example")
-                    self.assertEqual(os.environ["CP2PDF_TEST_S2"], "from_dotenv")
-                    self.assertEqual(os.environ["CP2PDF_TEST_S3"], "from_os_env")
+                    self.assertEqual(loaded2["REPO2PDF_TEST_S1"], "from_example")
+                    self.assertEqual(loaded2["REPO2PDF_TEST_S2"], "from_dotenv")
+                    self.assertEqual(os.environ["REPO2PDF_TEST_S1"], "from_example")
+                    self.assertEqual(os.environ["REPO2PDF_TEST_S2"], "from_dotenv")
+                    self.assertEqual(os.environ["REPO2PDF_TEST_S3"], "from_os_env")
 
             for k in test_keys:
                 os.environ.pop(k, None)
@@ -394,29 +418,26 @@ class TestMultiUserWeb(unittest.TestCase):
         with open(os.path.join(repo_root, "Dockerfile"), "r", encoding="utf-8") as f:
             dockerfile = f.read()
         self.assertIn(".env.example", dockerfile)
+        self.assertIn("HEALTHCHECK", dockerfile)
+        self.assertIn("/api/health", dockerfile)
         for dup in (
-            "CP2PDF_WEB_COMPILE_TIMEOUT_SEC",
-            "CP2PDF_MAX_UPLOAD_MB",
-            "CP2PDF_RETENTION_HOURS",
-            "CP2PDF_MD_CACHE_MAX_MB",
+            "REPO2PDF_WEB_COMPILE_TIMEOUT_SEC",
+            "REPO2PDF_MAX_UPLOAD_MB",
+            "REPO2PDF_RETENTION_HOURS",
+            "REPO2PDF_MD_CACHE_MAX_MB",
         ):
             self.assertNotIn(dup, dockerfile)
 
         with open(os.path.join(repo_root, "docker-compose.yml"), "r", encoding="utf-8") as f:
             compose = yaml.safe_load(f)
-        env_files = compose["services"]["cp2pdf-web"]["env_file"]
+        env_files = compose["services"]["repo2pdf"]["env_file"]
         self.assertTrue(
             any(item == ".env.example" or (isinstance(item, dict) and item.get("path") == ".env.example") for item in env_files)
         )
-
-        with open(os.path.join(repo_root, "render.yaml"), "r", encoding="utf-8") as f:
-            render_cfg = yaml.safe_load(f)
-        render_keys = {entry["key"] for entry in render_cfg["services"][0]["envVars"]}
-        for dup in ("CP2PDF_WEB_COMPILE_TIMEOUT_SEC", "CP2PDF_MAX_UPLOAD_MB", "CP2PDF_RETENTION_HOURS"):
-            self.assertNotIn(dup, render_keys)
+        self.assertFalse(os.path.exists(os.path.join(repo_root, "render.yaml")))
 
     def test_build_resume_deduplication_and_serialized_queue(self):
-        with mock.patch.dict(os.environ, {"CP2PDF_BUILD_THREADS": "1", "CP2PDF_MAX_ACTIVE_BUILDS_PER_USER": "1"}):
+        with mock.patch.dict(os.environ, {"REPO2PDF_BUILD_THREADS": "1", "REPO2PDF_MAX_ACTIVE_BUILDS_PER_USER": "1"}):
             with tempfile.TemporaryDirectory() as td:
                 app = create_app(data_dir=td)
                 try:
@@ -457,7 +478,7 @@ class TestMultiUserWeb(unittest.TestCase):
                             timeline.append((profile.project.target_dir, t0, t1))
                         return BuildResult(success=True, total_pages=1, total_files=1, total_lines=3, duration_seconds=0.1, log_text="ok")
 
-                    with mock.patch("cp2pdf.web.storage.run_build_pipeline", side_effect=fake_pipeline):
+                    with mock.patch("repo2pdf.web.storage.run_build_pipeline", side_effect=fake_pipeline):
                         st_b1, _, jb_a = _call_wsgi(
                             app, "POST", f"/api/projects/{pid_a}/build",
                             body=b"{}", content_type="application/json", session_id=sid_a,

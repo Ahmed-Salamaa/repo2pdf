@@ -6,7 +6,7 @@ import sys
 if not getattr(sys, "frozen", False):
     sys.path.insert(0, os.path.abspath(os.path.dirname(__file__)))
 
-from cp2pdf.main import run_app
+from repo2pdf.main import run_app
 
 if __name__ == "__main__":
     multiprocessing.freeze_support()

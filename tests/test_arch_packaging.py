@@ -11,7 +11,7 @@ import yaml
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from cp2pdf.resources import get_resource_path
+from repo2pdf.resources import get_resource_path
 
 
 class TestArchPackaging(unittest.TestCase):
@@ -20,8 +20,8 @@ class TestArchPackaging(unittest.TestCase):
         arch_dir = os.path.join(repo_root, "packaging", "arch")
 
         pkgbuild = os.path.join(arch_dir, "PKGBUILD")
-        desktop = os.path.join(arch_dir, "cp2pdf.desktop")
-        icon = os.path.join(arch_dir, "cp2pdf.svg")
+        desktop = os.path.join(arch_dir, "repo2pdf.desktop")
+        icon = os.path.join(arch_dir, "repo2pdf.svg")
         script = os.path.join(arch_dir, "build_arch_pkg.sh")
 
         for path in (pkgbuild, desktop, icon, script):
@@ -32,8 +32,8 @@ class TestArchPackaging(unittest.TestCase):
         with open(pkgbuild, "r", encoding="utf-8") as f:
             pb_text = f.read()
         for expected in (
-            "pkgname=cp2pdf",
-            "pkgver=2.2.0",
+            "pkgname=repo2pdf",
+            "pkgver=3.0.0",
             "arch=('any')",
             "pandoc-cli",
             "python-pyqt5",
@@ -44,8 +44,8 @@ class TestArchPackaging(unittest.TestCase):
         with open(desktop, "r", encoding="utf-8") as f:
             dt_text = f.read()
         self.assertIn("[Desktop Entry]", dt_text)
-        self.assertIn("Exec=cp2pdf-gui", dt_text)
-        self.assertIn("Icon=cp2pdf", dt_text)
+        self.assertIn("Exec=repo2pdf-gui", dt_text)
+        self.assertIn("Icon=repo2pdf", dt_text)
 
         with open(icon, "r", encoding="utf-8") as f:
             svg_text = f.read()
@@ -57,7 +57,7 @@ class TestArchPackaging(unittest.TestCase):
         self.assertIn("arch-package", rel["jobs"])
         self.assertIn("arch-package", rel["jobs"]["release"]["needs"])
 
-        for aur_name in ("cp2pdf", "cp2pdf-git"):
+        for aur_name in ("repo2pdf", "repo2pdf-git"):
             aur_dir = os.path.join(repo_root, "packaging", "aur", aur_name)
             aur_pkgbuild = os.path.join(aur_dir, "PKGBUILD")
             aur_srcinfo = os.path.join(aur_dir, ".SRCINFO")
@@ -70,10 +70,10 @@ class TestArchPackaging(unittest.TestCase):
 
     def test_system_prefix_resource_resolution(self):
         with tempfile.TemporaryDirectory() as fake_root:
-            share_dir = os.path.join(fake_root, "share", "cp2pdf", "samples", "sample_repo")
+            share_dir = os.path.join(fake_root, "share", "repo2pdf", "samples", "sample_repo")
             os.makedirs(share_dir, exist_ok=True)
-            with mock.patch("cp2pdf.resources.get_bundle_root", return_value=os.path.join(fake_root, "missing_bundle")):
-                with mock.patch("cp2pdf.resources.os.path.exists", side_effect=lambda p: p == share_dir):
+            with mock.patch("repo2pdf.resources.get_bundle_root", return_value=os.path.join(fake_root, "missing_bundle")):
+                with mock.patch("repo2pdf.resources.os.path.exists", side_effect=lambda p: p == share_dir):
                     with mock.patch.object(sys, "prefix", fake_root):
                         resolved = get_resource_path("samples", "sample_repo")
                         self.assertEqual(resolved, share_dir)
@@ -94,32 +94,33 @@ class TestArchPackaging(unittest.TestCase):
             )
             self.assertEqual(proc.returncode, 0, f"build_arch_pkg.sh failed:\n{proc.stdout}\n{proc.stderr}")
 
-            pkgs = sorted(glob.glob(os.path.join(out_dir, "cp2pdf-*.pkg.tar.*")))
+            pkgs = sorted(glob.glob(os.path.join(out_dir, "repo2pdf-*.pkg.tar.*")))
             pkgs = [p for p in pkgs if not p.endswith(".sha256") and not p.endswith(".sig")]
             self.assertEqual(len(pkgs), 1, f"Expected single .pkg.tar.* artifact, got: {pkgs}")
             pkg_path = pkgs[0]
             self.assertTrue(os.path.isfile(pkg_path + ".sha256"))
 
             pkginfo = subprocess.check_output(["tar", "-xOf", pkg_path, ".PKGINFO"], text=True)
-            self.assertIn("pkgname = cp2pdf", pkginfo)
+            self.assertIn("pkgname = repo2pdf", pkginfo)
             self.assertIn("depend = pandoc-cli", pkginfo)
             self.assertIn("depend = python-pyqt5", pkginfo)
             self.assertIn("depend = texlive-latexextra", pkginfo)
 
             entries = subprocess.check_output(["tar", "-tf", pkg_path], text=True).splitlines()
             for required_entry in (
-                "usr/bin/cp2pdf",
-                "usr/bin/cp2pdf-gui",
-                "usr/bin/cp2pdf-web",
-                "usr/share/applications/cp2pdf.desktop",
-                "usr/share/icons/hicolor/scalable/apps/cp2pdf.svg",
-                "usr/share/cp2pdf/.env.example",
-                "usr/share/licenses/cp2pdf/LICENSE",
+                "usr/bin/repo2pdf",
+                "usr/bin/repo2pdf-gui",
+                "usr/bin/repo2pdf-web",
+                "usr/share/applications/repo2pdf.desktop",
+                "usr/share/icons/hicolor/scalable/apps/repo2pdf.svg",
+                "usr/share/repo2pdf/.env.example",
+                "usr/share/licenses/repo2pdf/LICENSE",
             ):
                 self.assertIn(required_entry, entries)
 
-            self.assertTrue(any(e.endswith("cp2pdf/web/static/index.html") for e in entries))
-            self.assertTrue(any(e.startswith("usr/share/cp2pdf/samples/sample_repo/") for e in entries))
+            self.assertTrue(any(e.endswith("repo2pdf/web/static/index.html") for e in entries))
+            self.assertTrue(any(e.startswith("usr/share/repo2pdf/samples/sample_repo/") for e in entries))
+            self.assertTrue(any(e.startswith("usr/share/repo2pdf/samples/docs_repo/") for e in entries))
 
 
 if __name__ == "__main__":

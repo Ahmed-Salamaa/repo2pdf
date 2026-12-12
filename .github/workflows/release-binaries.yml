@@ -16,49 +16,49 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
-            artifact_name: cp2pdf-linux-x86_64
+            artifact_name: repo2pdf-linux-x86_64
             full: false
             offline: false
           - os: ubuntu-latest
-            artifact_name: cp2pdf-linux-x86_64-full
+            artifact_name: repo2pdf-linux-x86_64-full
             full: true
             offline: false
             tectonic_asset: x86_64-unknown-linux-musl.tar.gz
             pandoc_asset: linux-amd64.tar.gz
           - os: ubuntu-latest
-            artifact_name: cp2pdf-linux-x86_64-offline
+            artifact_name: repo2pdf-linux-x86_64-offline
             full: true
             offline: true
             tectonic_asset: x86_64-unknown-linux-musl.tar.gz
             pandoc_asset: linux-amd64.tar.gz
           - os: windows-latest
-            artifact_name: cp2pdf-windows-x86_64
+            artifact_name: repo2pdf-windows-x86_64
             full: false
             offline: false
           - os: windows-latest
-            artifact_name: cp2pdf-windows-x86_64-full
+            artifact_name: repo2pdf-windows-x86_64-full
             full: true
             offline: false
             tectonic_asset: x86_64-pc-windows-msvc.zip
             pandoc_asset: windows-x86_64.zip
           - os: windows-latest
-            artifact_name: cp2pdf-windows-x86_64-offline
+            artifact_name: repo2pdf-windows-x86_64-offline
             full: true
             offline: true
             tectonic_asset: x86_64-pc-windows-msvc.zip
             pandoc_asset: windows-x86_64.zip
           - os: macos-latest
-            artifact_name: cp2pdf-macos-arm64
+            artifact_name: repo2pdf-macos-arm64
             full: false
             offline: false
           - os: macos-latest
-            artifact_name: cp2pdf-macos-arm64-full
+            artifact_name: repo2pdf-macos-arm64-full
             full: true
             offline: false
             tectonic_asset: aarch64-apple-darwin.tar.gz
             pandoc_asset: arm64-macOS.zip
           - os: macos-latest
-            artifact_name: cp2pdf-macos-arm64-offline
+            artifact_name: repo2pdf-macos-arm64-offline
             full: true
             offline: true
             tectonic_asset: aarch64-apple-darwin.tar.gz
@@ -174,7 +174,7 @@ jobs:
               iso_cache = os.path.join(tmp, "tectonic_cache")
               os.makedirs(iso_cache, exist_ok=True)
               env = os.environ.copy()
-              env["CP2PDF_TECTONIC_OFFLINE"] = "1"
+              env["REPO2PDF_TECTONIC_OFFLINE"] = "1"
               env["HOME"] = os.path.join(tmp, "home")
               env["XDG_CACHE_HOME"] = os.path.join(tmp, "xdg")
               env["LOCALAPPDATA"] = os.path.join(tmp, "localappdata")
@@ -240,10 +240,10 @@ jobs:
       - name: Upload Arch Package Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: cp2pdf-archlinux-pkg
+          name: repo2pdf-archlinux-pkg
           path: |
-            dist/cp2pdf-*.pkg.tar.*
-            dist/cp2pdf-*.pkg.tar.*.sha256
+            dist/repo2pdf-*.pkg.tar.*
+            dist/repo2pdf-*.pkg.tar.*.sha256
           if-no-files-found: error
 
   release:
@@ -279,10 +279,10 @@ jobs:
 
             | Platform | Recommended (100% Offline) | Standard Full | How to Run |
             |---|---|---|---|
-            | **Windows** | `cp2pdf-windows-x86_64-offline.exe` | `cp2pdf-windows-x86_64-full.exe` | Double-click `.exe` |
-            | **macOS (Apple Silicon)** | `cp2pdf-macos-arm64-offline.zip` | `cp2pdf-macos-arm64-full.zip` | Unzip and run executable |
-            | **Linux (x86_64)** | `cp2pdf-linux-x86_64-offline` | `cp2pdf-linux-x86_64-full` | `chmod +x cp2pdf-linux-x86_64-offline && ./cp2pdf-linux-x86_64-offline` |
-            | **Arch Linux** | `cp2pdf-*-any.pkg.tar.zst` | — | `sudo pacman -U cp2pdf-*.pkg.tar.zst` |
+            | **Windows** | `repo2pdf-windows-x86_64-offline.exe` | `repo2pdf-windows-x86_64-full.exe` | Double-click `.exe` |
+            | **macOS (Apple Silicon)** | `repo2pdf-macos-arm64-offline.zip` | `repo2pdf-macos-arm64-full.zip` | Unzip and run executable |
+            | **Linux (x86_64)** | `repo2pdf-linux-x86_64-offline` | `repo2pdf-linux-x86_64-full` | `chmod +x repo2pdf-linux-x86_64-offline && ./repo2pdf-linux-x86_64-offline` |
+            | **Arch Linux** | `repo2pdf-*-any.pkg.tar.zst` | — | `sudo pacman -U repo2pdf-*.pkg.tar.zst` |
           files: |
-            release-assets/cp2pdf-*
+            release-assets/repo2pdf-*
             release-assets/SHA256SUMS.txt

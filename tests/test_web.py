@@ -10,7 +10,7 @@ from wsgiref.util import setup_testing_defaults
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from cp2pdf.web.app import create_app
+from repo2pdf.web.app import create_app
 
 
 def _call_wsgi(app, method, path, query="", body=b"", content_type="", extra_env=None, session_id="test_web_default_session"):
@@ -22,7 +22,7 @@ def _call_wsgi(app, method, path, query="", body=b"", content_type="", extra_env
     environ["CONTENT_LENGTH"] = str(len(body))
     environ["wsgi.input"] = io.BytesIO(body)
     if session_id:
-        environ["HTTP_X_CP2PDF_SESSION"] = session_id
+        environ["HTTP_X_REPO2PDF_SESSION"] = session_id
     if content_type:
         environ["CONTENT_TYPE"] = content_type
     if extra_env:
@@ -52,11 +52,21 @@ class TestWebApi(unittest.TestCase):
         self.assertTrue(st.startswith("200"))
         self.assertEqual(hdrs.get("Content-Encoding"), "gzip")
         raw_html = gzip.decompress(body)
-        self.assertIn(b"CP2PDF", raw_html)
-        self.assertIn(b"https://github.com/Ahmed-Salamaa/cp2pdf", raw_html)
+        self.assertIn(b"Repo2PDF", raw_html)
+        self.assertIn(b"https://github.com/Ahmed-Salamaa/repo2pdf", raw_html)
         self.assertIn(b'id="upload-banner"', raw_html)
         self.assertIn(b'id="btn-delete-workspace"', raw_html)
         self.assertIn(b'id="modal-confirm"', raw_html)
+        self.assertIn(b'id="btn-repo-add-menu"', raw_html)
+        self.assertIn(b'id="btn-repo-options-menu"', raw_html)
+        self.assertIn(b'id="modal-github-ci"', raw_html)
+        self.assertIn(b'id="modal-ui-style"', raw_html)
+        self.assertIn(b'id="btn-ui-theme"', raw_html)
+        self.assertIn(b'id="repo2pdf-user-style"', raw_html)
+        self.assertIn(b'id="modal-save-style"', raw_html)
+        self.assertIn(b'id="btn-start-docs-demo"', raw_html)
+        self.assertIn(b'id="modal-rename"', raw_html)
+        self.assertIn(b'id="modal-new-folder"', raw_html)
         landing_end = raw_html.find(b'id="studio-view"')
         input_pos = raw_html.find(b'id="input-folder-upload"')
         self.assertGreater(landing_end, 0)
@@ -159,8 +169,33 @@ class TestWebApi(unittest.TestCase):
         self.assertTrue(st.startswith("200"))
         with zipfile.ZipFile(io.BytesIO(zdata), "r") as zf:
             names = zf.namelist()
-            self.assertIn("cp2pdf.profile.json", names)
+            self.assertIn("repo2pdf.profile.json", names)
             self.assertIn(art["pdf_name"], names)
+
+    def test_demo_docs_and_legacy_session_header(self):
+        payload = json.dumps({"mode": "demo_docs", "preset": "tech_docs"}).encode("utf-8")
+        st, _, body = _call_wsgi(
+            self.app,
+            "POST",
+            "/api/projects",
+            body=payload,
+            content_type="application/json",
+            extra_env={"HTTP_X_CP2PDF_SESSION": "legacy_session_header_12345"},
+            session_id=None,
+        )
+        self.assertTrue(st.startswith("201"), body)
+        proj = json.loads(body.decode("utf-8"))
+        self.assertGreaterEqual(proj["selected_count"], 4)
+        self.assertEqual(proj["profile"]["page"]["columns"], 1)
+
+        # Other session cannot read legacy-header-owned workspace
+        st_other, _, _ = _call_wsgi(
+            self.app,
+            "GET",
+            f"/api/projects/{proj['project_id']}",
+            session_id="different_session_99999",
+        )
+        self.assertTrue(st_other.startswith("403"))
 
     def test_zip_upload_and_zip_slip_rejection(self):
         buf = io.BytesIO()
@@ -327,6 +362,78 @@ class TestWebApi(unittest.TestCase):
         self.assertTrue(st_404.startswith("404"))
         _, _, list_b = _call_wsgi(self.app, "GET", "/api/projects")
         self.assertNotIn(pid, [p["project_id"] for p in json.loads(list_b.decode("utf-8"))["projects"]])
+
+    def test_rename_path_and_workspace_archive_zip(self):
+        st, _, body = _call_wsgi(
+            self.app,
+            "POST",
+            "/api/projects",
+            body=json.dumps({
+                "mode": "files",
+                "preset": "default",
+                "source_name": "algo-notes",
+                "files": [
+                    {"path": "Graphs/bfs.cpp", "content": "// bfs\n"},
+                    {"path": "Math/mod.cpp", "content": "// mod\n"},
+                ],
+            }).encode("utf-8"),
+            content_type="application/json",
+        )
+        self.assertTrue(st.startswith("201"), body)
+        pid = json.loads(body.decode("utf-8"))["project_id"]
+
+        # Rename a file
+        st_rf, _, body_rf = _call_wsgi(
+            self.app, "POST", f"/api/projects/{pid}/rename",
+            body=json.dumps({"old_path": "Graphs/bfs.cpp", "new_path": "Graphs/shortest_bfs.cpp"}).encode("utf-8"),
+            content_type="application/json",
+        )
+        self.assertTrue(st_rf.startswith("200"), body_rf)
+        self.assertTrue(os.path.isfile(os.path.join(self.tmp.name, "projects", pid, "repo", "Graphs", "shortest_bfs.cpp")))
+        self.assertFalse(os.path.exists(os.path.join(self.tmp.name, "projects", pid, "repo", "Graphs", "bfs.cpp")))
+
+        # Rename a folder
+        st_rd, _, _ = _call_wsgi(
+            self.app, "POST", f"/api/projects/{pid}/rename",
+            body=json.dumps({"old_path": "Graphs", "new_path": "GraphTheory"}).encode("utf-8"),
+            content_type="application/json",
+        )
+        self.assertTrue(st_rd.startswith("200"))
+        self.assertTrue(os.path.isfile(os.path.join(self.tmp.name, "projects", pid, "repo", "GraphTheory", "shortest_bfs.cpp")))
+
+        # Reject moving folder inside itself
+        st_self, _, _ = _call_wsgi(
+            self.app, "POST", f"/api/projects/{pid}/rename",
+            body=json.dumps({"old_path": "GraphTheory", "new_path": "GraphTheory/nested"}).encode("utf-8"),
+            content_type="application/json",
+        )
+        self.assertTrue(st_self.startswith("400"))
+
+        # Reject destination collision
+        st_col, _, _ = _call_wsgi(
+            self.app, "POST", f"/api/projects/{pid}/rename",
+            body=json.dumps({"old_path": "GraphTheory/shortest_bfs.cpp", "new_path": "Math/mod.cpp"}).encode("utf-8"),
+            content_type="application/json",
+        )
+        self.assertTrue(st_col.startswith("400"))
+
+        # Reject traversal
+        st_trav, _, _ = _call_wsgi(
+            self.app, "POST", f"/api/projects/{pid}/rename",
+            body=json.dumps({"old_path": "Math/mod.cpp", "new_path": "../../evil.cpp"}).encode("utf-8"),
+            content_type="application/json",
+        )
+        self.assertTrue(st_trav.startswith("403"))
+
+        # Download workspace .zip archive
+        st_zip, hdrs, zbytes = _call_wsgi(self.app, "GET", f"/api/projects/{pid}/archive.zip")
+        self.assertTrue(st_zip.startswith("200"))
+        self.assertEqual(hdrs.get("Content-Type"), "application/zip")
+        self.assertIn("algo-notes_workspace.zip", hdrs.get("Content-Disposition", ""))
+        with zipfile.ZipFile(io.BytesIO(zbytes), "r") as zf:
+            names = set(zf.namelist())
+            self.assertIn("GraphTheory/shortest_bfs.cpp", names)
+            self.assertIn("Math/mod.cpp", names)
 
 
 if __name__ == "__main__":

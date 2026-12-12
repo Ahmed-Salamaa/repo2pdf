@@ -1,4 +1,4 @@
-"""Pre-warm Tectonic's LaTeX package cache for zero-download offline CP2PDF binaries."""
+"""Pre-warm Tectonic's LaTeX package cache for zero-download offline Repo2PDF binaries."""
 
 from __future__ import annotations
 
@@ -11,9 +11,9 @@ import tempfile
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from cp2pdf.core import tools
-from cp2pdf.core.pipeline import run_build_pipeline
-from cp2pdf.core.profile import get_preset_profile
+from repo2pdf.core import tools
+from repo2pdf.core.pipeline import run_build_pipeline
+from repo2pdf.core.profile import BUILTIN_PRESETS, get_preset_profile
 
 
 _SAMPLE_FILES = {
@@ -63,9 +63,9 @@ def _archive_cache_dir(cache_dir: str, out_archive: str) -> None:
     os.makedirs(os.path.dirname(os.path.abspath(out_archive)), exist_ok=True)
     with tarfile.open(out_archive, "w:gz") as tf:
         for root, dirs, files in os.walk(cache_dir):
-            dirs[:] = sorted(d for d in dirs if not d.startswith(".cp2pdf_seeded"))
+            dirs[:] = sorted(d for d in dirs if not d.startswith(".repo2pdf_seeded"))
             for fn in sorted(files):
-                if fn.startswith(".cp2pdf_seeded") or fn.endswith((".lock", ".tmp")):
+                if fn.startswith(".repo2pdf_seeded") or fn.endswith((".lock", ".tmp")):
                     continue
                 full = os.path.join(root, fn)
                 if not os.path.isfile(full):
@@ -79,19 +79,17 @@ def prewarm(tools_dir: str, output_archive: str) -> None:
     if os.path.isdir(abs_tools):
         os.environ["PATH"] = abs_tools + os.pathsep + os.environ.get("PATH", "")
 
-    with tempfile.TemporaryDirectory(prefix="cp2pdf_prewarm_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="repo2pdf_prewarm_") as tmp:
         cache_dir = os.path.join(tmp, "tectonic_cache")
         os.makedirs(cache_dir, exist_ok=True)
         os.environ["TECTONIC_CACHE_DIR"] = cache_dir
-        os.environ["CP2PDF_TECTONIC_OFFLINE"] = "0"
+        os.environ["REPO2PDF_TECTONIC_OFFLINE"] = "0"
 
         repo_dir = os.path.join(tmp, "repo")
         _create_synthetic_repo(repo_dir)
 
         print(f"Pre-warming Tectonic cache into: {cache_dir}")
-        for idx, preset_name in enumerate(
-            ["default", "icpc_world_finals", "classic_kactl", "study_handbook", "print_ink_saver"]
-        ):
+        for idx, preset_name in enumerate(BUILTIN_PRESETS.keys()):
             prof = get_preset_profile(preset_name)
             prof.project.target_dir = repo_dir
             prof.project.output_dir = os.path.join(tmp, f"out_{preset_name}")
@@ -140,16 +138,23 @@ def prewarm(tools_dir: str, output_archive: str) -> None:
                 print(f"  Variant OK: {spec['font_family']} / {spec['heading_style']}")
 
         sample_repo = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "samples", "sample_repo"))
-        for sample_preset in ("default", "icpc_world_finals"):
+        docs_repo = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "samples", "docs_repo"))
+        for sample_dir, sample_preset in (
+            (sample_repo, "default"),
+            (sample_repo, "icpc_world_finals"),
+            (docs_repo, "tech_docs"),
+        ):
+            if not os.path.isdir(sample_dir):
+                continue
             sprof = get_preset_profile(sample_preset)
-            sprof.project.target_dir = sample_repo
-            sprof.project.output_dir = os.path.join(tmp, f"out_sample_{sample_preset}")
+            sprof.project.target_dir = sample_dir
+            sprof.project.output_dir = os.path.join(tmp, f"out_sample_{os.path.basename(sample_dir)}_{sample_preset}")
             sprof.project.latex_engine = "tectonic"
             sprof.typography.arabic_support = "auto"
             sres = run_build_pipeline(sprof)
             if not sres.success:
-                raise RuntimeError(f"Prewarm failed on sample_repo ({sample_preset}): {sres.errors}\n{sres.log_text}")
-            print(f"  Sample OK: {sample_preset} ({sres.total_pages} pages)")
+                raise RuntimeError(f"Prewarm failed on {sample_dir} ({sample_preset}): {sres.errors}\n{sres.log_text}")
+            print(f"  Sample OK ({os.path.basename(sample_dir)}/{sample_preset}): {sres.total_pages} pages")
 
         cached_files = sum(len(fs) for _, _, fs in os.walk(cache_dir))
         print(f"Tectonic cache contents ({cached_files} files): {sorted(os.listdir(cache_dir))}")
@@ -162,12 +167,15 @@ def prewarm(tools_dir: str, output_archive: str) -> None:
         verify_cache = os.path.join(tmp, "verify_cache")
         tools.ensure_tectonic_cache(cache_dir_override=verify_cache, archive_override=output_archive)
         os.environ["TECTONIC_CACHE_DIR"] = verify_cache
-        os.environ["CP2PDF_TECTONIC_OFFLINE"] = "1"
+        os.environ["REPO2PDF_TECTONIC_OFFLINE"] = "1"
 
         for label, tgt, ar_mode in (
             ("sample_repo", sample_repo, "auto"),
+            ("docs_repo", docs_repo, "auto"),
             ("arabic_repo", repo_dir, "on"),
         ):
+            if not os.path.isdir(tgt):
+                continue
             vprof = get_preset_profile("icpc_world_finals")
             vprof.project.target_dir = tgt
             vprof.project.output_dir = os.path.join(tmp, f"verify_{label}")
@@ -180,7 +188,7 @@ def prewarm(tools_dir: str, output_archive: str) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Pre-warm Tectonic cache tarball for CP2PDF offline releases.")
+    parser = argparse.ArgumentParser(description="Pre-warm Tectonic cache tarball for Repo2PDF offline releases.")
     parser.add_argument("--tools-dir", required=True, help="Directory containing tectonic and pandoc binaries.")
     parser.add_argument("--output", required=True, help="Output .tar.gz archive path (e.g. tectonic_cache.tar.gz).")
     args = parser.parse_args()

@@ -9,8 +9,8 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 
 from PyQt5 import QtCore, QtWidgets
 
-from cp2pdf.core.profile import BuildProfile
-from cp2pdf.gui.app import CP2PDFStudioWindow
+from repo2pdf.core.profile import BuildProfile
+from repo2pdf.gui.app import Repo2PDFStudioWindow
 
 
 class TestGuiHeadless(unittest.TestCase):
@@ -23,7 +23,7 @@ class TestGuiHeadless(unittest.TestCase):
         profile = BuildProfile()
         profile.project.target_dir = sample_dir
 
-        win = CP2PDFStudioWindow(initial_profile=profile)
+        win = Repo2PDFStudioWindow(initial_profile=profile)
         self.assertEqual(win.center_tabs.count(), 10)
         self.assertIn("\\begin{document}", win.tex_preview.toPlainText())
 

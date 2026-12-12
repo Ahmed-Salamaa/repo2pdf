@@ -41,3 +41,4 @@ venv.bak/
 # Temporary directories
 .temp/
 .tmp/
+repo2pdf_web_data/

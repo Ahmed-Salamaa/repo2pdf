@@ -1,0 +1,41 @@
+name: Bug Report
+description: Report a bug in Repo2PDF CLI, Pipes, TUI, Desktop GUI, Web Studio, LaTeX pipeline, or GitHub Action
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for reporting an issue. Please include enough detail so we can reproduce it cleanly.
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Component / Interface
+      options:
+        - Web Studio
+        - Desktop GUI (PyQt5)
+        - Terminal UI (Curses)
+        - CLI / Unix Pipes (`repo2pdf build`)
+        - GitHub Action (`Ahmed-Salamaa/repo2pdf`)
+        - LaTeX / Arabic / Markdown Pipeline
+        - Packaging / Binary Release
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Repo2PDF Version & OS
+      placeholder: e.g. v3.0.0, Ubuntu 24.04 / Arch Linux / Windows 11 / Docker
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the expected behavior and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce & Compiler Logs
+      description: Include steps, profile preset/settings, or compiler log snippet (if any).
+      render: text

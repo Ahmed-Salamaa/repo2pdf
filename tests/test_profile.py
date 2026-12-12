@@ -5,8 +5,8 @@ import unittest
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from cp2pdf.core.code_processor import compute_kactl_hash
-from cp2pdf.core.profile import (
+from repo2pdf.core.code_processor import compute_kactl_hash
+from repo2pdf.core.profile import (
     BUILTIN_PRESETS,
     BuildProfile,
     ItemOverride,
@@ -23,6 +23,19 @@ class TestProfileAndPresets(unittest.TestCase):
             for fd in cat["fields"]:
                 val = profile.get_value(fd["section"], fd["key"])
                 self.assertIsNotNone(val)
+
+    def test_all_eight_presets_present(self):
+        expected = {
+            "default",
+            "tech_docs",
+            "codebase_handbook",
+            "academic_notes",
+            "icpc_world_finals",
+            "classic_kactl",
+            "study_handbook",
+            "print_ink_saver",
+        }
+        self.assertTrue(expected.issubset(set(BUILTIN_PRESETS.keys())))
 
     def test_presets_and_roundtrip_json(self):
         with tempfile.TemporaryDirectory() as tmp:

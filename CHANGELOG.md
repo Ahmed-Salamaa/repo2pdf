@@ -1,6 +1,19 @@
 # Changelog
 
-All notable changes to **CP2PDF** are documented in this file.
+All notable changes to **Repo2PDF** (formerly **CP2PDF**) are documented in this file.
+
+## [3.0.0] - 2026-12-10
+
+### Changed & Rebranded
+- **Rebranded CP2PDF -> Repo2PDF (`repo2pdf`)**: Generalized from a Competitive Programming notebook builder into a universal repository-to-PDF publishing studio supporting engineering documentation, mixed-language codebases, study notes, and ICPC notebooks alike.
+- **Expanded Language & Preset Coverage (`repo2pdf/config.py`, `repo2pdf/core/profile.py`)**: Added first-class syntax support for `.kt`, `.cs`, `.rb`, `.php`, `.swift`, `.sql`, `.lua`, `.jsx`, and `.tsx`, broadened default excludes (`repo2pdf`, `.next`, `.nuxt`, `target`, `vendor`, `coverage`, lockfiles), and expanded `BUILTIN_PRESETS` to 8 presets (`default`, `tech_docs`, `codebase_handbook`, `academic_notes`, `icpc_world_finals`, `classic_kactl`, `study_handbook`, `print_ink_saver`).
+- **GitHub Repository & Action (`action.yml`, `.github/workflows/`)**: Updated official composite action to `Ahmed-Salamaa/repo2pdf@v3` (with automatic `repo2pdf.profile.json` -> `cp2pdf.profile.json` fallback), GHCR image `ghcr.io/ahmed-salamaa/repo2pdf`, standalone binaries `repo2pdf-<platform>[-full|-offline]`, and Arch/AUR packages `repo2pdf` / `repo2pdf-git`.
+- **Self-Hosted OSS Infrastructure**: Removed vendor-specific PaaS manifests (`render.yaml`), added `HEALTHCHECK` probing `/api/health` in `Dockerfile`, standardized `docker-compose.yml` (`repo2pdf`), and documented Caddy/Nginx reverse-proxy self-hosting in `docs/DEPLOYMENT.md`.
+
+### Added
+- **Unix Pipes & Stdin Streaming (`repo2pdf/main.py`)**: Added `repo2pdf build - --stdin-name <name> --stdout` for streaming content into a PDF on stdout and `repo2pdf build --from-stdin` for compiling newline-delimited tracked file lists.
+- **Web Studio Themes, Token Tweaker & Saved Styles (`repo2pdf/web/static/`)**: Added 7 built-in UI themes (`Paper Light`, `Slate Dark`, `Nord Frost`, `Solarized Warm`, `GitHub Clean`, `Tokyo Night`, `High Contrast`), live color/radius/font-size token controls, custom CSS/JSON theme import & export, persistent user-saved document layout styles, and a `samples/docs_repo` documentation demo (`mode: "demo_docs"`).
+- **Backward Compatibility Shims (`repo2pdf/env.py`, `repo2pdf/web/app.py`, `repo2pdf/core/pdf_compiler.py`)**: Automatically honors legacy `CP2PDF_*` environment variables, `cp2pdf_sid` cookies / `X-CP2PDF-Session` headers, `CP2PDF_FILE:` markers, and `cp2pdf.*` browser `localStorage` keys.
 
 ## [2.2.0] - 2026-12-07
 

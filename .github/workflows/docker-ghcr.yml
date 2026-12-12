@@ -10,7 +10,7 @@ on:
       - .dockerignore
       - .env.example
       - pyproject.toml
-      - cp2pdf/**
+      - repo2pdf/**
       - samples/**
       - .github/workflows/docker-ghcr.yml
 

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Repo2PDF Studio
+GenericName=Repository Reference PDF Studio
+Comment=Convert any Git repository into a print-ready LaTeX PDF handbook
+Exec=repo2pdf-gui
+Icon=repo2pdf
+Terminal=false
+Categories=Development;Office;Publishing;Utility;
+Keywords=repo2pdf;documentation;latex;pdf;icpc;handbook;
+StartupNotify=true

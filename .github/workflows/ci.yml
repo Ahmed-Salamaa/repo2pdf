@@ -39,6 +39,9 @@ jobs:
             libxcb-xfixes0
           pip install PyQt5 PyYAML
 
+      - name: Check Web Studio JavaScript Syntax
+        run: node --check repo2pdf/web/static/app.js
+
       - name: Run Full Test Suite
         env:
           QT_QPA_PLATFORM: offscreen

@@ -7,8 +7,12 @@ build
 dist
 *.egg-info
 .pytest_cache
+Repo2PDF_Output*.pdf
+Repo2PDF_Output*.tex
+Repo2PDF_Output*_Failed.log
 CP_Template*.pdf
 CP_Template*.tex
 CP_Template*_Failed.log
+repo2pdf_web_data/
 .env
 !.env.example

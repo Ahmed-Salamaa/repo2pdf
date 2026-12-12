@@ -3,18 +3,57 @@ requires = ["setuptools>=42", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "cp2pdf"
-version = "2.2.0"
-description = "Competitive Programming Team Reference Document Studio (CLI, TUI, Desktop GUI, and Web App)."
+name = "repo2pdf"
+version = "3.0.0"
+description = "Turn any Git repository into a print-ready LaTeX PDF handbook — CLI, Unix pipes, TUI, Desktop GUI, Web Studio, Docker & GitHub Actions."
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "MIT" }
 authors = [
     { name = "Ahmed Salama" }
 ]
+keywords = [
+    "repo2pdf",
+    "repository-to-pdf",
+    "documentation",
+    "codebase-handbook",
+    "competitive-programming",
+    "latex",
+    "pdf",
+    "arabic",
+    "unix-pipes",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Environment :: Web Environment",
+    "Environment :: X11 Applications :: Qt",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Education",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Documentation",
+    "Topic :: Software Development :: Documentation",
+    "Topic :: Text Processing :: Markup :: LaTeX",
+]
 dependencies = [
     "windows-curses>=2.3; sys_platform == 'win32'"
 ]
+
+[project.urls]
+Homepage = "https://github.com/Ahmed-Salamaa/repo2pdf"
+Repository = "https://github.com/Ahmed-Salamaa/repo2pdf"
+Documentation = "https://github.com/Ahmed-Salamaa/repo2pdf/blob/main/docs/USER_GUIDE.md"
+Issues = "https://github.com/Ahmed-Salamaa/repo2pdf/issues"
+Changelog = "https://github.com/Ahmed-Salamaa/repo2pdf/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 gui = ["PyQt5>=5.15"]
@@ -23,13 +62,13 @@ full = ["pypdfium2>=4.0", "pillow>=9.0", "svglib>=1.5", "reportlab>=4.0"]
 bundle = ["pyinstaller>=6.0", "PyQt5>=5.15", "pypdfium2>=4.0", "pillow>=9.0", "svglib>=1.5", "reportlab>=4.0"]
 
 [project.scripts]
-cp2pdf = "cp2pdf.main:run_app"
-cp2pdf-gui = "cp2pdf.main:run_gui_entry"
-cp2pdf-web = "cp2pdf.main:run_web_entry"
+repo2pdf = "repo2pdf.main:run_app"
+repo2pdf-gui = "repo2pdf.main:run_gui_entry"
+repo2pdf-web = "repo2pdf.main:run_web_entry"
 
 [tool.setuptools.packages.find]
-include = ["cp2pdf*"]
+include = ["repo2pdf*"]
 
 [tool.setuptools.package-data]
-"cp2pdf" = ["fonts/*"]
-"cp2pdf.web" = ["static/*"]
+"repo2pdf" = ["fonts/*"]
+"repo2pdf.web" = ["static/*"]

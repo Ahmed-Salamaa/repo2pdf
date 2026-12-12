@@ -1,0 +1,52 @@
+name: Build Sample PDFs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "samples/**"
+      - "action.yml"
+      - ".github/workflows/build-sample-pdf.yml"
+  pull_request:
+    paths:
+      - "samples/**"
+      - "action.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-samples:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python & TeX Live
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pandoc librsvg2-bin poppler-utils \
+            texlive-latex-base texlive-latex-recommended \
+            texlive-latex-extra texlive-fonts-recommended lmodern \
+            texlive-xetex
+          pip install -e .
+
+      - name: Build Code Sample PDF (ICPC World Finals)
+        run: |
+          repo2pdf build samples/sample_repo --preset icpc_world_finals -o dist/samples --basename Repo2PDF_CP_Sample
+
+      - name: Build Tech Docs Sample PDF (Tech Docs)
+        run: |
+          repo2pdf build samples/docs_repo --preset tech_docs -o dist/samples --basename Repo2PDF_Docs_Sample
+
+      - name: Upload sample PDFs
+        uses: actions/upload-artifact@v4
+        with:
+          name: repo2pdf-sample-pdfs
+          path: dist/samples/*.pdf
