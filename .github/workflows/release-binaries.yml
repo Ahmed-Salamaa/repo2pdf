@@ -115,11 +115,11 @@ jobs:
           curl -fsSL -o pandoc.pkg "https://github.com/jgm/pandoc/releases/download/${PANDOC_VERSION}/pandoc-${PANDOC_VERSION}-${{ matrix.pandoc_asset }}"
           mkdir tec pan
           case "${{ matrix.tectonic_asset }}" in
-            *.zip) unzip -q tectonic.pkg -d tec ;;
+            *.zip) python -m zipfile -e tectonic.pkg tec ;;
             *) tar xzf tectonic.pkg -C tec ;;
           esac
           case "${{ matrix.pandoc_asset }}" in
-            *.zip) unzip -q pandoc.pkg -d pan ;;
+            *.zip) python -m zipfile -e pandoc.pkg pan ;;
             *) tar xzf pandoc.pkg -C pan ;;
           esac
           find tec -type f \( -name tectonic -o -name tectonic.exe \) -exec cp {} ../tools/ \;

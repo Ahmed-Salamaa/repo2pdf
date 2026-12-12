@@ -668,7 +668,8 @@ def generate_master_tex(
 \usepackage{{hyperref}}
 \def\UrlBreaks{{\do\/\do-\do_\do.\do=\do?\do&\do\%}}
 \DeclareRobustCommand{{\cpBrk}}{{\texorpdfstring{{\allowbreak}}{{}}}}
-\IfFileExists{{ulem.sty}}{{\usepackage[normalem]{{ulem}}\providecommand{{\cpUline}}[1]{{\uline{{#1}}}}}}{{\providecommand{{\cpUline}}[1]{{\underline{{#1}}}}}}
+\IfFileExists{{ulem.sty}}{{\usepackage[normalem]{{ulem}}}}{{}}
+\providecommand{{\cpUline}}[1]{{\ifdefined\uline\uline{{#1}}\else\underline{{#1}}\fi}}
 \emergencystretch=3em
 \hfuzz=1pt
 {ts1_fallback}

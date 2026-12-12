@@ -276,6 +276,9 @@ class TestAdvancedPipeline(unittest.TestCase):
                 elif hstyle == "Underlined Bold":
                     self.assertIn(r"\cpUline{", tex_src)
                     self.assertIn(r"\section[", tex_src)
+                for ln in tex_src.splitlines():
+                    if r"\IfFileExists" in ln:
+                        self.assertNotIn("#1", ln, f"Parameter #1 inside \\IfFileExists breaks Tectonic: {ln}")
 
     def test_unix_pipes_stdin_and_from_stdin(self):
         import io
