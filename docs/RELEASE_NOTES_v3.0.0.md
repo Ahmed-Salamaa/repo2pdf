@@ -1,8 +1,8 @@
 # Repo2PDF v3.0.0
 
-![Repo2PDF v3.0.0 Showcase](https://raw.githubusercontent.com/Ahmed-Salamaa/repo2pdf/v3.0.0/docs/screenshots/repo2pdf-demo.gif)
+![Repo2PDF v3.0.0 Showcase](https://raw.githubusercontent.com/Ahmed-Salamaa/repo2pdf/main/docs/screenshots/repo2pdf-demo.gif)
 
-> Full 1080p walkthrough video (`repo2pdf-v3.0.0-showcase.mp4`) is attached directly to this release below.
+> Full 1080p 60fps walkthrough video: [Download `repo2pdf-v3.0.0-showcase.mp4`](https://github.com/Ahmed-Salamaa/repo2pdf/releases/download/v3.0.0/repo2pdf-v3.0.0-showcase.mp4) (attached to release assets below).
 
 **Repo2PDF** (formerly **CP2PDF**) turns any Git repository, engineering docs tree, codebase, or Unix pipe into a print-ready LaTeX PDF handbook — across CLI, Unix pipes, 9-tab TUI, PyQt5 Desktop Studio, multi-user Web Studio, Docker, Arch Linux, and GitHub Actions.
 

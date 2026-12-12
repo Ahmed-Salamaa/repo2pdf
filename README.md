@@ -31,6 +31,8 @@ It compiles **Markdown, inline SVGs, raw LaTeX, PDFs, and multi-language source 
 
 ![Repo2PDF v3.0 Animated Demo](docs/screenshots/repo2pdf-demo.gif)
 
+[Watch Full 1080p 60fps Showcase Video (MP4)](docs/screenshots/repo2pdf-showcase.mp4)
+
 | Web Studio Overview | Web Studio Workspace |
 |---|---|
 | ![Repo2PDF Web Studio Overview](docs/screenshots/web-home.png) | ![Repo2PDF Web Studio Workspace](docs/screenshots/web-studio.png) |
