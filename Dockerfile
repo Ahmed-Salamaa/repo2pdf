@@ -5,8 +5,6 @@ LABEL org.opencontainers.image.title="Repo2PDF" \
       org.opencontainers.image.source="https://github.com/Ahmed-Salamaa/repo2pdf" \
       org.opencontainers.image.licenses="MIT"
 
-# Shared defaults (timeouts, upload/disk caps, retention, DPI, TeX mem) load automatically
-# from .env.example at startup. Only container-specific overrides live here.
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     REPO2PDF_ENV=production \

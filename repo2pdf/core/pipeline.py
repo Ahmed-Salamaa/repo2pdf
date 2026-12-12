@@ -319,7 +319,7 @@ def run_build_pipeline(
             safe_slug = "".join(c if c.isalnum() or c in "-_" else "_" for c in folder_name)
             jobs.append((folder_name, f"{base}_{safe_slug}", flist, f"{profile.cover.cover_title} - {folder_name}"))
     else:
-        jobs.append(("Complete TRD", base, chosen, profile.cover.cover_title))
+        jobs.append(("Complete Document", base, chosen, profile.cover.cover_title))
 
     result = BuildResult(success=True, total_files=len(chosen))
 

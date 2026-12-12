@@ -29,8 +29,6 @@ makedepends=(
   'python-setuptools'
   'python-wheel'
 )
-# For AUR releases from upstream tag, replace local tarball source with:
-# "${pkgname}-${pkgver}.tar.gz::https://github.com/Ahmed-Salamaa/repo2pdf/archive/refs/tags/v${pkgver}.tar.gz"
 source=(
   "${pkgname}-${pkgver}.tar.gz"
   "repo2pdf.desktop"

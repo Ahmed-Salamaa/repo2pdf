@@ -496,7 +496,7 @@ def generate_master_tex(
     processed_files: List[str],
     target_dir: str,
     output_path: str,
-    title: str = "ICPC Team Reference",
+    title: str = "Repository Reference",
     page_format: str = "a4paper",
     orientation: str = "portrait",
     columns: int = 1,

@@ -27,17 +27,23 @@ It compiles **Markdown, inline SVGs, raw LaTeX, PDFs, and multi-language source 
 
 ---
 
-## Screenshots
+## Demo & Screenshots
+
+![Repo2PDF v3.0 Animated Demo](docs/screenshots/repo2pdf-demo.gif)
 
 | Web Studio Overview | Web Studio Workspace |
 |---|---|
 | ![Repo2PDF Web Studio Overview](docs/screenshots/web-home.png) | ![Repo2PDF Web Studio Workspace](docs/screenshots/web-studio.png) |
 
-| Desktop GUI (Light) | Desktop GUI (Dark + Live LaTeX) |
+| UI Themes & Custom CSS | Desktop GUI (Light — Tech Docs) |
 |---|---|
-| ![Desktop GUI Light](docs/screenshots/desktop-gui.png) | ![Desktop GUI Dark](docs/screenshots/desktop-gui-dark.png) |
+| ![Repo2PDF UI Themes & Appearance Modal](docs/screenshots/web-themes.png) | ![Desktop GUI Light](docs/screenshots/desktop-gui.png) |
 
-Sample compiled output: [`samples/Repo2PDF_Sample.pdf`](samples/Repo2PDF_Sample.pdf).
+| Desktop GUI (Dark — Algorithms) | 9-Tab Curses TUI Studio |
+|---|---|
+| ![Desktop GUI Dark](docs/screenshots/desktop-gui-dark.png) | ![Curses TUI Studio](docs/screenshots/tui-studio.png) |
+
+Sample compiled outputs: [`samples/Repo2PDF_Docs_Sample.pdf`](samples/Repo2PDF_Docs_Sample.pdf) and [`samples/Repo2PDF_Sample.pdf`](samples/Repo2PDF_Sample.pdf).
 
 ---
 

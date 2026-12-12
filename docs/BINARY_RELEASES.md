@@ -107,7 +107,7 @@ To publish either package to `aur.archlinux.org`:
 # Release package (after pushing tag v3.0.0)
 git clone ssh://aur@aur.archlinux.org/repo2pdf.git /tmp/aur-repo2pdf
 cp packaging/aur/repo2pdf/PKGBUILD packaging/aur/repo2pdf/.SRCINFO /tmp/aur-repo2pdf/
-# Run updpkgsums inside /tmp/aur-repo2pdf && makepkg --printsrcinfo > .SRCINFO, then git push
+cd /tmp/aur-repo2pdf && updpkgsums && makepkg --printsrcinfo > .SRCINFO && git add PKGBUILD .SRCINFO && git commit -m "Update to 3.0.0" && git push
 
 # VCS package (tracks main branch directly)
 git clone ssh://aur@aur.archlinux.org/repo2pdf-git.git /tmp/aur-repo2pdf-git

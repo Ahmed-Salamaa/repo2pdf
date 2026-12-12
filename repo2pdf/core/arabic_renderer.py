@@ -232,7 +232,7 @@ class ArabicVectorRenderer:
         in_block_comment = False
         for line in code_text.splitlines(keepends=True):
             if not contains_arabic(line):
-                # Track multiline C-style comment state crudely for following lines
+                # Track multiline C-style comment state across lines
                 open_i = line.rfind("/*")
                 close_i = line.rfind("*/")
                 if open_i != -1 and open_i > close_i:

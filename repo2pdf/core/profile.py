@@ -436,7 +436,7 @@ PROFILE_SCHEMA: List[Dict[str, Any]] = [
         "id": "project",
         "title": "Project",
         "fields": [
-            {"section": "project", "key": "target_dir", "label": "Target Directory", "kind": "dir", "help": "Root folder containing CP templates and notes."},
+            {"section": "project", "key": "target_dir", "label": "Target Directory", "kind": "dir", "help": "Root folder containing repository source files, docs, and notes."},
             {"section": "project", "key": "output_dir", "label": "Output Directory", "kind": "dir", "help": "Destination folder for generated PDF / TeX files."},
             {"section": "project", "key": "output_basename", "label": "Output Base Name", "kind": "str", "help": "Base filename without extension."},
             {"section": "project", "key": "output_format", "label": "Output Format", "kind": "choice", "choices": ["both", "pdf", "tex"], "help": "Generate PDF, LaTeX source, or both."},

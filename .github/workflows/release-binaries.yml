@@ -3,7 +3,7 @@ name: Build & Release Standalone Binaries
 on:
   push:
     tags:
-      - "v*"
+      - "v*.*.*"
   workflow_dispatch:
 
 permissions:
@@ -154,8 +154,8 @@ jobs:
             BIN="dist/${{ matrix.artifact_name }}"
           fi
           "$BIN" build samples/sample_repo -o out --format pdf
-          test -s out/CP_Template.pdf
-          ls -lh out/CP_Template.pdf
+          test -s out/Repo2PDF_Output.pdf
+          ls -lh out/Repo2PDF_Output.pdf
 
       - name: Test Strict Offline PDF + Arabic Build (offline build only)
         if: matrix.offline
@@ -182,7 +182,24 @@ jobs:
 
               out_sample = os.path.join(tmp, "out_sample")
               subprocess.run([bin_path, "build", "samples/sample_repo", "-o", out_sample, "--format", "pdf"], env=env, check=True)
-              assert os.path.getsize(os.path.join(out_sample, "CP_Template.pdf")) > 0
+              assert os.path.getsize(os.path.join(out_sample, "Repo2PDF_Output.pdf")) > 0
+
+              out_docs = os.path.join(tmp, "out_docs")
+              subprocess.run(
+                  [bin_path, "build", "samples/docs_repo", "--preset", "tech_docs", "-o", out_docs, "--format", "pdf"],
+                  env=env,
+                  check=True,
+              )
+              assert os.path.getsize(os.path.join(out_docs, "Repo2PDF_Output.pdf")) > 0
+
+              pipe_proc = subprocess.run(
+                  [bin_path, "build", "-", "--stdin-name", "pipe.md", "--stdout"],
+                  input=b"# Piped Markdown\n\nUnix stdin pipe build.\n",
+                  capture_output=True,
+                  env=env,
+                  check=True,
+              )
+              assert pipe_proc.stdout.startswith(b"%PDF-"), "Expected %PDF- bytes from --stdout pipe"
 
               ar_repo = os.path.join(tmp, "ar_repo")
               os.makedirs(ar_repo, exist_ok=True)
@@ -197,8 +214,8 @@ jobs:
                   env=env,
                   check=True,
               )
-              assert os.path.getsize(os.path.join(out_ar, "CP_Template.pdf")) > 0
-              print("Strict offline sample + Arabic PDF verification passed!")
+              assert os.path.getsize(os.path.join(out_ar, "Repo2PDF_Output.pdf")) > 0
+              print("Strict offline sample + docs + Unix pipe + Arabic PDF verification passed!")
           PY
 
       - name: Package macOS Binary as Executable Zip
@@ -246,11 +263,43 @@ jobs:
             dist/repo2pdf-*.pkg.tar.*.sha256
           if-no-files-found: error
 
+  python-dist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build Python Wheel & Sdist
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build
+          python -m twine check dist/*
+          cd dist
+          for f in repo2pdf-*.whl repo2pdf-*.tar.gz; do
+            sha256sum "$f" > "${f}.sha256"
+          done
+          ls -lh
+
+      - name: Upload Python Distribution Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: repo2pdf-python-dist
+          path: |
+            dist/repo2pdf-*.whl*
+            dist/repo2pdf-*.tar.gz*
+          if-no-files-found: error
+
   release:
-    needs: [build, arch-package]
+    needs: [build, arch-package, python-dist]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
       - name: Download All Built Binaries
         uses: actions/download-artifact@v4
         with:
@@ -264,25 +313,37 @@ jobs:
           rm -f *.sha256
           ls -lh
 
+      - name: Prepare Release Notes
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          NOTES_FILE="docs/RELEASE_NOTES_${TAG_NAME}.md"
+          if [ -f "$NOTES_FILE" ]; then
+            cp "$NOTES_FILE" release_body.md
+          else
+            cat <<'EOF' > release_body.md
+          ### Quick Start (Plug & Play)
+
+          - Pick **`-offline`** for **100% offline / zero-download** use (includes Python, PyQt5, Tectonic, Pandoc, Noto Sans Arabic fonts, and pre-warmed LaTeX packages).
+          - Pick **`-full`** if you want a smaller executable that fetches LaTeX packages once on the first build.
+          - Pick the lite binary if you already have TeX Live and Pandoc installed.
+
+          Double-clicking any executable opens the **Desktop Studio GUI** directly; run from a terminal with `tui`, `web`, or `build` for other modes.
+
+          | Platform | Recommended (100% Offline) | Standard Full | How to Run |
+          |---|---|---|---|
+          | **Windows** | `repo2pdf-windows-x86_64-offline.exe` | `repo2pdf-windows-x86_64-full.exe` | Double-click `.exe` |
+          | **macOS (Apple Silicon)** | `repo2pdf-macos-arm64-offline.zip` | `repo2pdf-macos-arm64-full.zip` | Unzip and run executable |
+          | **Linux (x86_64)** | `repo2pdf-linux-x86_64-offline` | `repo2pdf-linux-x86_64-full` | `chmod +x repo2pdf-linux-x86_64-offline && ./repo2pdf-linux-x86_64-offline` |
+          | **Arch Linux** | `repo2pdf-*-any.pkg.tar.zst` | — | `sudo pacman -U repo2pdf-*.pkg.tar.zst` |
+          EOF
+          fi
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
-          body: |
-            ### Quick Start (Plug & Play)
-
-            - Pick **`-offline`** for **100% offline / zero-download** use (includes Python, PyQt5, Tectonic, Pandoc, Noto Sans Arabic fonts, and pre-warmed LaTeX packages).
-            - Pick **`-full`** if you want a smaller executable that fetches LaTeX packages once on the first build.
-            - Pick the lite binary if you already have TeX Live and Pandoc installed.
-
-            Double-clicking any executable opens the **Desktop Studio GUI** directly; run from a terminal with `tui`, `web`, or `build` for other modes.
-
-            | Platform | Recommended (100% Offline) | Standard Full | How to Run |
-            |---|---|---|---|
-            | **Windows** | `repo2pdf-windows-x86_64-offline.exe` | `repo2pdf-windows-x86_64-full.exe` | Double-click `.exe` |
-            | **macOS (Apple Silicon)** | `repo2pdf-macos-arm64-offline.zip` | `repo2pdf-macos-arm64-full.zip` | Unzip and run executable |
-            | **Linux (x86_64)** | `repo2pdf-linux-x86_64-offline` | `repo2pdf-linux-x86_64-full` | `chmod +x repo2pdf-linux-x86_64-offline && ./repo2pdf-linux-x86_64-offline` |
-            | **Arch Linux** | `repo2pdf-*-any.pkg.tar.zst` | — | `sudo pacman -U repo2pdf-*.pkg.tar.zst` |
+          body_path: release_body.md
           files: |
             release-assets/repo2pdf-*
             release-assets/SHA256SUMS.txt

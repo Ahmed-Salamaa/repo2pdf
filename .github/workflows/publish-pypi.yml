@@ -1,7 +1,5 @@
 name: Publish Package to PyPI
 
-# Once PyPI Trusted Publishing is configured for Ahmed-Salamaa/repo2pdf,
-# you can also add `release: types: [published]` to trigger automatically on releases.
 on:
   workflow_dispatch:
 

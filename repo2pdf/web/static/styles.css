@@ -1004,14 +1004,17 @@ input[type="text"], input[type="number"], input[type="search"], select, textarea
 }
 .theme-swatch-card:hover { border-color: var(--ink-muted); background: var(--bg-hover); }
 .theme-swatch-card.active { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
-.theme-swatch-dots { display: flex; gap: 5px; align-items: center; }
-.theme-swatch-dot {
-  width: 14px;
-  height: 14px;
+.theme-swatch-dots { display: flex; gap: 5px; align-items: center; margin-bottom: 4px; }
+.theme-swatch-dot,
+.theme-swatch-dots span {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
-  border: 1px solid rgba(128, 128, 128, 0.35);
+  border: 1px solid rgba(128, 128, 128, 0.4);
 }
 .theme-swatch-name { font-size: 12px; }
+.theme-swatch-desc { font-size: 11px; color: var(--ink-muted); font-weight: 400; }
 .theme-tweaker-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
