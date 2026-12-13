@@ -52,11 +52,17 @@ docker run --rm -p 8000:8000 ghcr.io/ahmed-salamaa/repo2pdf:3.0.0
 ```
 Or run with [`docker-compose.yml`](https://github.com/Ahmed-Salamaa/repo2pdf/blob/v3.0.0/docker-compose.yml) (`docker compose up -d`).
 
-### 4. Python Wheel / Source Distribution
+### 4. Python (PyPI & Wheel)
 
-Install directly from the release wheel attached below:
+Install directly from PyPI (command remains `repo2pdf`):
 ```bash
-pip install repo2pdf-3.0.0-py3-none-any.whl
+pip install repo2pdf-studio
+pip install "repo2pdf-studio[gui]"   # + PyQt5 Desktop Studio
+pip install "repo2pdf-studio[web]"   # + Gunicorn server
+```
+Or install from the release wheel attached below:
+```bash
+pip install repo2pdf_studio-3.0.0-py3-none-any.whl
 ```
 
 ### 5. GitHub Actions Composite Action

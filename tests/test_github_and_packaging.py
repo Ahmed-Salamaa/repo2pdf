@@ -277,6 +277,9 @@ class TestGitHubAndPackaging(unittest.TestCase):
         with open(action_path, "r", encoding="utf-8") as f:
             action_cfg = yaml.safe_load(f)
         self.assertEqual(action_cfg["runs"]["using"], "composite")
+        self.assertLessEqual(len(action_cfg["description"]), 125)
+        self.assertIn("icon", action_cfg["branding"])
+        self.assertIn("color", action_cfg["branding"])
         for inp in ("profile", "preset", "commit", "release_tag", "runtime", "ignore_profile_selection"):
             self.assertIn(inp, action_cfg["inputs"])
         self.assertIn("pdf_path", action_cfg["outputs"])

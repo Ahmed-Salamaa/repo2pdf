@@ -279,7 +279,7 @@ jobs:
           python -m build
           python -m twine check dist/*
           cd dist
-          for f in repo2pdf-*.whl repo2pdf-*.tar.gz; do
+          for f in *.whl *.tar.gz; do
             sha256sum "$f" > "${f}.sha256"
           done
           ls -lh
@@ -289,8 +289,8 @@ jobs:
         with:
           name: repo2pdf-python-dist
           path: |
-            dist/repo2pdf-*.whl*
-            dist/repo2pdf-*.tar.gz*
+            dist/*.whl*
+            dist/*.tar.gz*
           if-no-files-found: error
 
   release:
@@ -345,5 +345,5 @@ jobs:
           generate_release_notes: true
           body_path: release_body.md
           files: |
-            release-assets/repo2pdf-*
+            release-assets/repo2pdf*
             release-assets/SHA256SUMS.txt

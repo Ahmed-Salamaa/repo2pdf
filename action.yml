@@ -1,6 +1,6 @@
 name: "Repo2PDF — Auto-Build Repository PDF"
 author: "Ahmed Salama"
-description: "Automatically compile source code, Markdown, SVG, and Arabic notes from any repository into a print-ready LaTeX PDF with custom layout support."
+description: "Compile repository source code, Markdown, SVGs, and Arabic notes into print-ready LaTeX PDFs with custom layouts."
 branding:
   icon: "book-open"
   color: "red"

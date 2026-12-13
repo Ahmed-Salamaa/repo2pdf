@@ -5,6 +5,7 @@
 [![Docker GHCR](https://github.com/Ahmed-Salamaa/repo2pdf/actions/workflows/docker-ghcr.yml/badge.svg)](https://github.com/Ahmed-Salamaa/repo2pdf/actions/workflows/docker-ghcr.yml)
 [![Sample PDFs](https://github.com/Ahmed-Salamaa/repo2pdf/actions/workflows/build-sample-pdf.yml/badge.svg)](https://github.com/Ahmed-Salamaa/repo2pdf/actions/workflows/build-sample-pdf.yml)
 [![Real-Repo E2E Matrix](https://github.com/Ahmed-Salamaa/repo2pdf/actions/workflows/real-repos-e2e.yml/badge.svg)](https://github.com/Ahmed-Salamaa/repo2pdf/actions/workflows/real-repos-e2e.yml)
+[![PyPI](https://img.shields.io/pypi/v/repo2pdf-studio.svg)](https://pypi.org/project/repo2pdf-studio/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **Repo2PDF** turns any Git repository, documentation tree, codebase, or piped stream into a print-ready LaTeX PDF handbook.
@@ -79,12 +80,12 @@ AUR PKGBUILDs are maintained in [packaging/aur/repo2pdf/](packaging/aur/repo2pdf
 ### 3. Python (`pip`)
 
 ```bash
-pip install repo2pdf               # CLI + 9-tab TUI
-pip install "repo2pdf[gui]"        # + PyQt5 Desktop Studio
-pip install "repo2pdf[web]"        # + Gunicorn production server
+pip install repo2pdf-studio               # CLI + 9-tab TUI
+pip install "repo2pdf-studio[gui]"        # + PyQt5 Desktop Studio
+pip install "repo2pdf-studio[web]"        # + Gunicorn production server
 ```
 
-Or from source:
+The installed CLI command remains `repo2pdf`. Or from source:
 ```bash
 git clone https://github.com/Ahmed-Salamaa/repo2pdf.git
 cd repo2pdf
